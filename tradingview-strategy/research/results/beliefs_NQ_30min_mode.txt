@@ -1,0 +1,8 @@
+NQ     2015+ volume first 30m >= avg     yes   +3.8bp (n= 634)  no   +4.9bp (n= 492)  diff   -1.1 [-6.9,+4.5]
+NQ     2015+ volume so far >= avg        yes   +3.7bp (n= 671)  no   +5.2bp (n= 455)  diff   -1.5 [-7.3,+3.8]
+NQ     2015+ with daily EMA20 trend      yes   +4.3bp (n= 549)  no   +4.3bp (n= 577)  diff   +0.0 [-5.2,+5.1]
+NQ     2015+ decision bar strong close   yes   +6.5bp (n= 748)  no   -0.1bp (n= 378)  diff   +6.6 [+1.2,+11.8]
+NQ     2020+ volume first 30m >= avg     yes   +4.7bp (n= 669)  no   +7.2bp (n= 602)  diff   -2.5 [-10.0,+4.5]
+NQ     2020+ volume so far >= avg        yes   +5.4bp (n= 766)  no   +6.6bp (n= 505)  diff   -1.1 [-8.7,+5.6]
+NQ     2020+ with daily EMA20 trend      yes   +6.2bp (n= 628)  no   +5.6bp (n= 643)  diff   +0.6 [-6.4,+7.0]
+NQ     2020+ decision bar strong close   yes   +7.9bp (n= 922)  no   +0.6bp (n= 349)  diff   +7.3 [+0.3,+14.9]

@@ -8,7 +8,7 @@ def bar(x,v,w=.62):
 for k,v in y.items(): bar(k,v)
 a.set_xlim(1997.3,2026.8); a.set_ylim(-9,72); a.set_yticks([0,20,40,60]); a.grid(axis='y',color=GRID,lw=.8,zorder=0); a.axhline(0,color=INK2,lw=.9,zorder=4)
 a.set_xticks(range(1998,2027,4)); a.tick_params(colors=INK2,length=0,labelsize=11); [s.set_visible(False) for s in a.spines.values()]
-a.axhline(2,color=INK2,lw=1.5,ls=(0,(6,4)),zorder=5); a.annotate('成本約 2 bp（推估）',(2026.7,2),xytext=(2026.7,14.5),ha='right',color=INK2,fontsize=10.5,arrowprops=dict(arrowstyle='-',color=INK2,lw=.7))
+a.axhline(2,color=INK2,lw=1.5,ls=(0,(6,4)),zorder=5); a.annotate('目前的成本約 2 bp（推估；以前指數低，比例更高）',(2026.7,2),xytext=(2026.7,14.5),ha='right',color=INK2,fontsize=10.5,arrowprops=dict(arrowstyle='-',color=INK2,lw=.7))
 for k in (1998,2011,2021): a.text(k,y[k]+(1.3 if y[k]>0 else -1.3),f'{y[k]:+.1f}',ha='center',va='bottom' if y[k]>0 else 'top',color=INK,fontsize=10.5,bbox=dict(fc='white',ec='none',pad=1.2),zorder=6)
 for p,q in ((1998,2006),(2007,2012),(2013,2019),(2020,2026)):
     x=t[(t.d.dt.year>=p)&(t.d.dt.year<=q)]; a.plot([p-.3,q+.3],[66,66],color=INK2,lw=.9); a.text((p+q)/2,67,f'{p}–{q} 平均 {1e4*x.g.mean():+.1f}',ha='center',va='bottom',color=INK,fontsize=10.5)

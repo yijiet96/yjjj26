@@ -1,0 +1,25 @@
+== with .5 ADR stop (hourly, order in entry hour favourable)
+all 2025-08-01..2026-12-23                     n= 191 net=  +8.5bp [-1.8,+18.8] sum=+16.2%
+q        2025Q3  2025Q4  2026Q1  2026Q2  2026Q3  2026Q4
+n          26.0    32.0    37.0    37.0    29.0    30.0
+net_bp      1.3    12.9     0.7    -1.5    -4.4    44.4
+sum_pct     0.3     4.1     0.3    -0.5    -1.3    13.3
+without 2026 Q4                                n= 161 net=  +1.8bp [-7.2,+11.5] sum=+2.9%
+  long                                         n=  90 net=  +3.9bp [-7.6,+14.7] sum=+3.5%
+  short                                        n= 101 net= +12.6bp [-3.6,+30.0] sum=+12.8%
+   best 5 trades sum 15.0% of a total of 16.2%
+== no stop
+all 2025-08-01..2026-12-23                     n= 191 net= +11.2bp [+1.1,+22.2] sum=+21.5%
+q        2025Q3  2025Q4  2026Q1  2026Q2  2026Q3  2026Q4
+n          26.0    32.0    37.0    37.0    29.0    30.0
+net_bp     -1.8    15.1     9.1     3.9     3.3    37.8
+sum_pct    -0.5     4.8     3.4     1.4     1.0    11.3
+without 2026 Q4                                n= 161 net=  +6.3bp [-3.4,+16.1] sum=+10.1%
+  long                                         n=  90 net=  +6.2bp [-5.5,+18.2] sum=+5.6%
+  short                                        n= 101 net= +15.8bp [-1.4,+32.9] sum=+15.9%
+   best 5 trades sum 15.0% of a total of 21.5%
+== minute data, with stop
+17 months before: 2024-03-01..2025-07-25       n= 193 net=  -1.3bp [-11.5,+9.5] sum=-2.5%
+2015..2025-07                                  n=1486 net=  +3.8bp [+0.8,+7.1] sum=+56.8%
+2015..2025-07 without 2018 and 2022            n=1208 net=  +0.9bp [-2.4,+4.2] sum=+11.3%
+share of all net profit from 2018 and 2022: 80%

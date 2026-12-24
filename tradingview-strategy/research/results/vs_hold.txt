@@ -1,0 +1,23 @@
+year  strategy%  hold%   (sum of the year; hold = price only)
+2015 +2.4 +8.3
+2016 -2.0 +5.9
+2017 +0.8 +31.5
+2018 +19.5 -1.0
+2019 -1.2 +37.8
+2020 +1.9 +47.6
+2021 +7.2 +26.8
+2022 +26.0 -33.1
+2023 +5.8 +53.8
+2024 +8.3 +24.8
+2025 -7.6 +20.2
+2026 +11.8 +10.2
+2025 until 07-25 -12.1, from 08-01 +4.5
+2015-01 2019-12 trades 734 net/trade +2.68bp | strategy/yr +3.7 maxDD 8.7 (trade by trade 8.7) | hold/yr +15.6 maxDD 23.2 | daily corr -0.14
+     days QQQ fell 2% or more: 55, strategy mean +0.85%, made money on 75% of them
+2020-01 2025-07 trades 752 net/trade +4.94bp | strategy/yr +6.5 maxDD 15.0 (trade by trade 15.0) | hold/yr +19.3 maxDD 35.6 | daily corr -0.01
+     days QQQ fell 2% or more: 117, strategy mean +0.59%, made money on 67% of them
+2015-01 2025-07 trades 1486 net/trade +3.82bp | strategy/yr +5.2 maxDD 15.0 (trade by trade 15.0) | hold/yr +17.5 maxDD 35.6 | daily corr -0.06
+     days QQQ fell 2% or more: 172, strategy mean +0.67%, made money on 69% of them
+2015-01 2026-12 trades 1677 net/trade +4.36bp | strategy/yr +5.9 maxDD 15.0 (trade by trade 15.0) | hold/yr +17.0 maxDD 35.6 | daily corr -0.08
+     days QQQ fell 2% or more: 191, strategy mean +0.72%, made money on 70% of them
+months with a loss 41% | worst month -10.6% | share of all profit from the best 3 years 78%

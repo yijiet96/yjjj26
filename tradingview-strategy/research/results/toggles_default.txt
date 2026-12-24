@@ -1,0 +1,14 @@
+== NQ minutes 2015-2019: all n=734 net=+2.7bp
+   volume      switch on: n= 344 net=  +6.5bp | filtered out: n= 390 net=  -0.7bp | difference   +7.3 [-1.4,+15.9]
+   Dow EMA20   switch on: n= 348 net=  +3.7bp | filtered out: n= 386 net=  +1.8bp | difference   +1.9 [-6.3,+10.5]
+   candle 25%  switch on: n= 201 net=  +2.9bp | filtered out: n= 533 net=  +2.6bp | difference   +0.3 [-10.3,+11.4]
+== NQ minutes 2020-2025/7: all n=752 net=+4.9bp
+   volume      switch on: n= 395 net=  +3.4bp | filtered out: n= 357 net=  +6.7bp | difference   -3.3 [-13.9,+7.2]
+   Dow EMA20   switch on: n= 377 net=  +5.2bp | filtered out: n= 375 net=  +4.7bp | difference   +0.4 [-10.2,+10.7]
+   candle 25%  switch on: n= 231 net=  -7.5bp | filtered out: n= 521 net= +10.5bp | difference  -17.9 [-30.5,-5.5]
+== QQQ hourly 2025/8-2026/12: all n=191 net=+8.5bp
+   volume      switch on: n=  95 net= +11.9bp | filtered out: n=  96 net=  +5.1bp | difference   +6.8 [-14.5,+30.8]
+   Dow EMA20   switch on: n=  91 net= +20.3bp | filtered out: n= 100 net=  -2.2bp | difference  +22.5 [+2.7,+43.3]
+   candle 25%  switch on: n=  46 net= +10.7bp | filtered out: n= 145 net=  +7.8bp | difference   +2.8 [-19.6,+23.9]
+2015-2019 stopped 29% stop distance % of price: median 0.50 max 1.69 on 2018-12-27 | long net +4.2 short net +1.2
+2020-2025/7 stopped 24% stop distance % of price: median 0.73 max 3.31 on 2020-03-23 | long net +5.3 short net +4.6

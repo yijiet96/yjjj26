@@ -92,3 +92,10 @@ Second source (Yahoo) agrees with the first on all 351 common days (largest diff
 2. US holidays and half days are skipped, and on the third Wednesday Taiwan futures are closed before 13:30. Both are calendar facts, added after the script and the minute engine disagreed on those days.
 3. Ranking Nasdaq above Taiwan futures follows the ninth freeze's decision rule plus the stricter Taiwan cost count in `results/tx_roll.txt`.
 Wed Dec 23 2026 / Thu Dec 24 2026 UTC
+
+## Independent rebuild and stress test (2026-12-24, after all results above)
+A second program written from scratch reproduced the Nasdaq, QQQ and Taiwan numbers above, and a scramble test found no look-ahead (300 of 300 entries unchanged after every later bar was randomised). It also weakened the conclusion in four ways; the first two were re-checked with `code/fresh_quarters.py`:
+1. The newest-data result is concentrated. With the disaster stop, 13.3 of the 16.2 percentage points earned since August 2025 came in October-December 2026; without that quarter the mean is +1.8bp [-7.2,+11.5] after 2bp. Without the stop it is +6.3bp [-3.4,+16.1]. The 17 months just before (2024-03..2025-07) lost 1.3bp per trade.
+2. 80% of the 2015-2025/7 net profit came from 2018 and 2022. Without those two years the mean is +0.9bp [-2.4,+4.2]. The rule harvests a few volatile stretches and is roughly flat otherwise.
+3. Over the same years (2015-2026) and at the same 2bp cost, Nasdaq beats Taiwan futures by only about 1 to 2bp per trade and the difference is not significant (chance of no real difference about 23-31%). Nasdaq is preferred for its lower cost share, not because it is proven better.
+4. The lower end of the 2020-2025/7 interval sits at about zero (between -0.3 and +0.2 depending on the resampling), so "above zero" should not be stressed. Filling every entry at the worst price of its minute would cut the 2020-2025/7 mean to +0.9bp.

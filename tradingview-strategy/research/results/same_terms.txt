@@ -1,0 +1,16 @@
+Nasdaq with stop, 2015..2026-12, minute + hourly     n= 1677 net=+4.36bp [+1.3,+7.4]
+   trades to remove from the top until the total is zero: 30 of 1677
+
+same years, 2bp cost, no stop on either side
+  Nasdaq (QQQ daily) 2015-01..2026-12                n= 1730 net=+3.58bp [+0.1,+7.1]
+  Taiwan futures     2015-01..2026-12                n= 1616 net=+2.38bp [-0.8,+5.8]
+     difference +1.20bp [-3.6,+5.9]
+  Nasdaq (QQQ daily) 2015-01..2025-07                n= 1538 net=+2.56bp [-1.1,+6.2]
+  Taiwan futures     2015-01..2025-07                n= 1431 net=+2.53bp [-0.7,+5.9]
+     difference +0.03bp [-4.9,+4.8]
+d                 2015  2016  2017  2018  2019  2020  2021  2022  2023  2024  2025  2026
+Nasdaq no stop    -9.6  -4.9  -1.7  17.2  -3.3   5.6   2.7  27.6   7.2   2.2   0.5  18.5
+Nasdaq with stop   2.4  -2.0   0.8  19.5  -1.2   1.9   7.2  26.0   5.8   8.3  -7.6  11.8
+Taiwan no stop    10.4  -1.0   0.8   3.2   1.9  12.8  -9.3   5.0   0.8   6.0   5.1   2.8
+years Nasdaq ahead: no stop 5 with stop 7 of 12
+daily correlation Nasdaq (stop) / Taiwan -0.01, monthly -0.20

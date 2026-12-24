@@ -3,7 +3,8 @@
 // 想法：開盤後，價格走出「平常的波動範圍」，代表今天有人真的在推方向，就順著做；收盤時平倉，不留倉過夜。
 // 兩種執行方式：
 //   固定價位（預設）：當天第一根 K 棒收完（30 分鐘圖：台指期 09:15，美股開盤後 30 分鐘）才算出並掛上下兩張單，碰到才進場。
-//     一邊成交後，另一邊的單還留著，所以一天最多可能多、空各做一次；之後靠災難停損和收盤平倉出場，不用一直盯盤。
+//     一邊成交後，另一邊的單還留著，所以一天最多可能多、空各做一次；之後靠停損和收盤平倉出場，不用一直盯盤。
+//     右上角表格在當天第一根 K 棒收完之前，顯示的是上一個交易日的價位，不要拿來掛單。
 //   每 30 分鐘檢查：範圍隨時間慢慢變寬，每 30 分鐘看一次收盤，站出去才進場，回到範圍內就出場。
 // 用法：指數期貨 30 分鐘 K 線。台指期 TXF1!、小台 MXF1!、微台 TMF1!；那斯達克 NQ1!、MNQ1!。也支援 5、10、15 分鐘。
 // 注意：台指期用 30 分鐘圖時，平倉提醒 13:45 才響，日盤已經收了，請自己在 13:40 前平倉；要完全照提醒做，請改用 5 分鐘圖。
@@ -30,9 +31,9 @@ string i_dir = input.string("多空都做", "方向", options=["多空都做", "
 string G3 = "你的信念開關（預設關閉，打開後比較前後差別）"
 bool i_vol = input.bool(false, "成交量", group=G3, tooltip="固定價位：昨天的量要高於前 20 天平均。每 30 分鐘檢查：今天累積量要高於過去同時段平均。")
 bool i_dow = input.bool(false, "道氏大方向：只順著日線 20 日均線那一邊做", group=G3)
-bool i_can = input.bool(false, "裸K：收在振幅的最強 25%", group=G3, tooltip="固定價位：看昨天的日 K。每 30 分鐘檢查：看進場前那根 30 分鐘 K。")
+bool i_can = input.bool(false, "裸K：收在振幅的最強 25%", group=G3, tooltip="固定價位：看昨天的日 K。那斯達克用這個做法時，2020 到 2025/7 打開反而比較差，建議先不要開。每 30 分鐘檢查：看進場前那根 30 分鐘 K，那斯達克有幫助、台指期沒有。")
 string G4 = "風險"
-float i_stop = input.float(0.5, "災難停損（平均日振幅的幾倍）", minval=0.1, maxval=3.0, step=0.05, group=G4)
+float i_stop = input.float(0.5, "停損距離（平均日振幅的幾倍）", minval=0.1, maxval=3.0, step=0.05, group=G4)
 string i_sz = input.string("固定口數", "部位大小", options=["固定口數", "依風險百分比"], group=G4)
 float i_qty = input.float(1, "固定口數", minval=0.0001, group=G4)
 float i_risk = input.float(1.0, "停損時大約賠本金的幾 %（跳空會賠更多）", minval=0.1, maxval=10, step=0.1, group=G4)
@@ -185,11 +186,11 @@ if not inS or newS
 if fixed and newS and not isLast and not na(upper) and qty > 0
     if okL
         strategy.entry("多", strategy.long, qty=qty, stop=upper, alert_message="日內動能：碰到上緣，做多")
-        strategy.exit("多停損", from_entry="多", loss=stopTicks, comment_loss="災難停損", alert_message="日內動能：多單災難停損")
+        strategy.exit("多停損", from_entry="多", loss=stopTicks, comment_loss="停損", alert_message="日內動能：多單停損")
     if okS
         strategy.entry("空", strategy.short, qty=qty, stop=lower, alert_message="日內動能：碰到下緣，做空")
-        strategy.exit("空停損", from_entry="空", loss=stopTicks, comment_loss="災難停損", alert_message="日內動能：空單災難停損")
-    alert("日內動能：今天上緣 " + str.tostring(upper, format.mintick) + "，下緣 " + str.tostring(lower, format.mintick) + "，停損距離 " + str.tostring(stopTicks * syminfo.mintick, format.mintick), alert.freq_once_per_bar_close)
+        strategy.exit("空停損", from_entry="空", loss=stopTicks, comment_loss="停損", alert_message="日內動能：空單停損")
+    alert("日內動能：" + (okL ? "碰到 " + str.tostring(upper, format.mintick) + " 做多；" : "今天不做多；") + (okS ? "碰到 " + str.tostring(lower, format.mintick) + " 做空；" : "今天不做空；") + "停損距離 " + str.tostring(stopTicks * syminfo.mintick, "#,###.##") + " 點", alert.freq_once_per_bar_close)
 
 // ───── 每 30 分鐘檢查 ─────
 if not fixed and isCheck and not na(upper) and not na(adr)
@@ -201,10 +202,10 @@ if not fixed and isCheck and not na(upper) and not na(adr)
         strategy.close("空", comment="回到範圍內", alert_message="日內動能：空單回到範圍內，出場")
     if goL and pos <= 0 and qty > 0
         strategy.entry("多", strategy.long, qty=qty, alert_message="日內動能：進場做多")
-        strategy.exit("多停損", from_entry="多", loss=stopTicks, comment_loss="災難停損", alert_message="日內動能：多單災難停損")
+        strategy.exit("多停損", from_entry="多", loss=stopTicks, comment_loss="停損", alert_message="日內動能：多單停損")
     if goS and pos >= 0 and qty > 0
         strategy.entry("空", strategy.short, qty=qty, alert_message="日內動能：進場做空")
-        strategy.exit("空停損", from_entry="空", loss=stopTicks, comment_loss="災難停損", alert_message="日內動能：空單災難停損")
+        strategy.exit("空停損", from_entry="空", loss=stopTicks, comment_loss="停損", alert_message="日內動能：空單停損")
 
 // ───── 收盤前一定平倉 ─────
 if isLast
@@ -214,7 +215,7 @@ if isLast
 // ───── 圖與成本表 ─────
 plot(inS ? upper : na, "上緣", color=color.new(#0F766E, 0), style=plot.style_linebr)
 plot(inS ? lower : na, "下緣", color=color.new(#B45309, 0), style=plot.style_linebr)
-var table tb = table.new(position.top_right, 2, 9, bgcolor=color.new(#0F172A, 5), border_width=1, border_color=color.new(#475569, 60))
+var table tb = table.new(position.top_right, 2, 10, bgcolor=color.new(#0F172A, 5), border_width=1, border_color=color.new(#475569, 60))
 row(int r, string a, string b, color c) =>
     table.cell(tb, 0, r, a, text_color=#CBD5E1, text_halign=text.align_left, text_size=size.small)
     table.cell(tb, 1, r, b, text_color=c, text_halign=text.align_right, text_size=size.small)
@@ -234,12 +235,15 @@ if barstate.islastconfirmedhistory or barstate.isrealtime
     color W = #F8FAFC
     bool warn = misaligned * 10 > days
     string noVal = not fixed and not inS ? "現在不是交易時段" : "資料不足"
-    row(0, not fixed ? "上緣（收盤站上做多）" : okL ? "上緣（碰到做多）" : "上緣（今天不做多）", warn ? "K 棒沒對齊開盤，請改用 5 或 15 分鐘圖" : na(upper) ? noVal : str.tostring(upper, format.mintick), warn ? #FCA5A5 : W)
-    row(1, not fixed ? "下緣（收盤跌破做空）" : okS ? "下緣（碰到做空）" : "下緣（今天不做空）", na(lower) ? noVal : str.tostring(lower, format.mintick), W)
-    row(2, "災難停損距離", na(stopPts) ? "-" : str.tostring(stopTicks * syminfo.mintick, "#,###.##") + " 點", W)
-    row(3, "1 口碰到災難停損", na(risk1) ? "-" : str.tostring(risk1, "#,###") + " " + syminfo.currency + (qty > 0 ? "" : "（超過單筆上限，算出 0 口，不會下單）"), na(risk1) or qty > 0 ? W : #FCA5A5)
-    row(4, "日線方向／量能", (trend > 0 ? "偏多" : trend < 0 ? "偏空" : "-") + "／" + (na(vr) ? "-" : str.tostring(vr, "0.00") + " 倍"), W)
-    row(5, "交易筆數（勝率）", str.tostring(n) + (n > 0 ? "（" + str.tostring(100.0 * strategy.wintrades / n, "#") + "%）" : ""), W)
-    row(6, "每筆毛利（扣成本前）", n > 0 ? str.tostring(10000 * g / n, "0.0") + " bp" : "-", W)
-    row(7, "每筆成本（含滑價）", n > 0 ? str.tostring(10000 * c / n, "0.0") + " bp" : "-", W)
-    row(8, "成本吃掉毛利", n == 0 ? "-" : na(share) ? "毛利是負的" : str.tostring(share, "#") + "%", na(share) or share > 50 ? #FCA5A5 : share > 33 ? #FCD34D : #86EFAC)
+    int nowKey = year(timenow, tz) * 10000 + month(timenow, tz) * 100 + dayofmonth(timenow, tz)
+    bool stale = lastKey != nowKey
+    row(0, "價位是哪一天的", lastKey == 0 ? "-" : str.tostring(int(lastKey / 100) % 100) + "/" + str.tostring(lastKey % 100) + (stale ? "（不是今天，先別照著掛單）" : "（今天）"), stale ? #FCD34D : W)
+    row(1, not fixed ? "上緣（收盤站上做多）" : okL ? "上緣（碰到做多）" : "上緣（今天不做多）", warn ? "K 棒沒對齊開盤，請改用 5 或 15 分鐘圖" : na(upper) ? noVal : str.tostring(upper, format.mintick), warn ? #FCA5A5 : W)
+    row(2, not fixed ? "下緣（收盤跌破做空）" : okS ? "下緣（碰到做空）" : "下緣（今天不做空）", na(lower) ? noVal : str.tostring(lower, format.mintick), W)
+    row(3, "停損距離", na(stopPts) ? "-" : str.tostring(stopTicks * syminfo.mintick, "#,###.##") + " 點", W)
+    row(4, "1 口碰到停損會賠", na(risk1) ? "-" : str.tostring(risk1, "#,###") + " " + syminfo.currency + (qty > 0 ? "" : "（超過單筆上限，算出 0 口，不會下單）"), na(risk1) or qty > 0 ? W : #FCA5A5)
+    row(5, "日線方向／量能", (trend > 0 ? "偏多" : trend < 0 ? "偏空" : "-") + "／" + (na(vr) ? "-" : str.tostring(vr, "0.00") + " 倍"), W)
+    row(6, "交易筆數（勝率）", str.tostring(n) + (n > 0 ? "（" + str.tostring(100.0 * strategy.wintrades / n, "#") + "%）" : ""), W)
+    row(7, "每筆毛利（扣成本前）", n > 0 ? str.tostring(10000 * g / n, "0.0") + " bp" : "-", W)
+    row(8, "每筆成本（含滑價）", n > 0 ? str.tostring(10000 * c / n, "0.0") + " bp" : "-", W)
+    row(9, "成本吃掉毛利", n == 0 ? "-" : na(share) ? "毛利是負的" : str.tostring(share, "#") + "%", na(share) or share > 50 ? #FCA5A5 : share > 33 ? #FCD34D : #86EFAC)
