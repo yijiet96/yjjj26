@@ -22,11 +22,11 @@ Healthcare funds (XLV, IBB, XBI) are used for paper practice only. Script: `pine
 | Yellow light (halve the next trade once; the 50% setting stays, because the account lines depend on it) | Account 7% below its high; 5 or fewer wins in the first 10, 11 or fewer in the first 20; one trade at -11% or worse; average buy 0.10% or more above the open; one trade not by the rule |
 | Red light (stop buying) | Account 11% below its high; 4 or fewer wins in the first 10, 10 or fewer in the first 20; one trade at -14% or worse; average buy 0.30% or more above the open; three trades not by the rule |
 | Raising the size to 95% may be considered | 10 real trades, no yellow or red line touched at any time during them, all by the rule, no red light so far in the current record book, and the user accepts a 17% drawdown and an 11% loss of the account in one trade |
-| Review not passed | A red light comes first: stop buying. Without one, stay at 50% and review again after the next 10 trades, looking at those 10 only |
+| Review not passed | A red light comes first: stop buying. Without one, keep the current size and review again after the next 10 trades, looking at those 10 only |
 | Red light that goes out again | Still counts: stop buying, sell the open position by the rule |
 | Restart, if only the broken-rule or the buy-price light was red | Fix the cause, then two completed paper round trips, both by the rule |
 | Restart, if the account, a win count or the worst trade was red (even if some trades were not by the rule) | 10 more paper trades on the index funds with 6 or more wins; with fewer, no restart |
-| How a restart works | A new copy of the record book with an empty real-money sheet, the starting amount set to the balance of that day, 50% per trade (also if it was 95% before). Not smaller: at 25% per trade the fixed fees would take 86% to 89% of the gross profit. A second red light of any kind: stop for good. Two account red lights together mean about -21% |
+| How a restart works | A new copy of the record book with an empty real-money sheet, the starting amount set to the balance of that day, 50% per trade (also if it was 95% before). Not smaller: at 25% per trade the fixed fees would take 86% to 89% of the gross profit. A second red light of any kind: stop for good. Two account red lights together mean about -21% at 50% per trade, about -29% if one of them comes at 95%, about -36% if both do |
 | Changing a light line | Only before the first real trade |
 
 ## 4. Expectations before any live result
@@ -59,5 +59,5 @@ Redrawn 20,000 times from the 228 back-test trades at 50% per trade, in blocks o
 ## 6. Checked before the start
 
 - The script and an independent Python program agree on 681 trades of six funds. The script has not been run on tradingview.com.
-- The record book was filled with 25 sets of trades and gives the same results, lights and review answers as a separate Python calculation. 240 more real-money books (mostly random, with late buys, broken rules and all three sizes) were replayed trade by trade: no difference in any light or conclusion.
+- The record book was filled with 25 sets of trades and gives the same results, lights and review answers as a separate Python calculation. 250 more real-money books (mostly random, with late buys, broken rules, missing answers and all three sizes) were replayed trade by trade: no difference in any light or conclusion.
 - Both moomoo companies state that a market order entered before the open is held and sent when regular trading starts. No real order was placed.
