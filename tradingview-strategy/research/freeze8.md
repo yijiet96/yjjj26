@@ -37,13 +37,13 @@ At 50% per trade: 2.6% a year, drawdown 9%, worst trade -6.0% of the account (in
 Reasons for the change, besides these figures:
 - The independent check found that the edge is the timing of broad dips, not the choice of fund: bought on the same dates, other funds above their average that had no signal earned the same (difference -0.02%, -0.14 to +0.10). Broad index funds are the direct way to hold that.
 - The published evidence for this kind of rule is about index funds.
-- 1993-2008 was not used to choose the rule. Every signal there: 137 trades, 74.5% wins, +0.89% (+0.20 to +1.57), and +0.75% (+0.05 to +1.44) better than a random uptrend day of the same fund.
+- 1999-2008 was not used to choose the rule. Every signal there: 137 trades, 74.5% wins, +0.89% (+0.20 to +1.57), and +0.75% (+0.05 to +1.44) better than a random uptrend day of the same fund.
 - 32 neighbouring settings (average 100 to 250 days, RSI below 5 to 20, exit after a 5 to 20-day high): from 2009 all 32 make money (2.8% to 6.8% a year); in 2002-2008, 28 of 32 do (healthcare: 30 of 32 and 9 of 32).
 
 What speaks against reading too much into it:
 - The lists were compared after the fact; seven lists were looked at. In 2026 healthcare made 34% and the index list 3%.
 - 400 random lists of three non-healthcare funds, same account from 2009: median 3.6% a year, 14.5% of them lose. The index list (6.2% with 98% per trade) is in the top quarter, healthcare (8.1%) above 96% of them. A cautious expectation is 3% to 4% a year with 95% per trade.
-- Better than a random uptrend day of the same fund: +0.40% (+0.01 to +0.76) for 1993-2026, but only +0.26% (-0.23 to +0.70) from 2009.
+- Better than a random uptrend day of the same fund: +0.40% (+0.01 to +0.76) for 1999-2026, but only +0.34% (-0.06 to +0.71) from 2002 and +0.26% (-0.23 to +0.70) from 2009.
 
 ## 3. Older index history (signal at one close, filled at the next close, 5 bp per side)
 
@@ -67,3 +67,7 @@ The Nasdaq Composite lost in 1971-1989 (-0.24%) and the Russell 2000 was flat in
 | Holding SPY (price only, no costs) | - | 7.7% | 56% | 0 |
 
 These alternatives were only run once and did not go through the checks the rule went through.
+
+## Corrections
+
+- 2026-12-24: two period labels in section 2 said 1993. The price files start in July 1998 (SPY), March 1999 (QQQ) and May 2000 (IWM), and the first signal is on 1999-04-30, so the figures cover 1999 onward. The figures themselves did not change; 117 of the 137 trades are in 2002-2008. The comparison from 2002 was added.
