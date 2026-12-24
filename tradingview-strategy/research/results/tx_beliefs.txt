@@ -1,0 +1,50 @@
+1 Dow direction EMA20
+   1998-2006 with n= 590  +32.3bp | without n= 528  +28.8bp | diff   +3.5 [-9.3,+15.9]
+   2007-2012 with n= 411   -3.0bp | without n= 424  +18.4bp | diff  -21.4 [-39.4,-6.2]
+   2013-2019 with n= 475   +1.9bp | without n= 496   +7.1bp | diff   -5.2 [-12.4,+1.9]
+   2020-2026 with n= 474   +9.4bp | without n= 448   -0.6bp | diff  +10.0 [+0.5,+20.5]
+   2013-2026 with n= 949   +5.6bp | without n= 944   +3.4bp | diff   +2.2 [-3.9,+8.8]
+2 Dow structure 5/5
+   1998-2006 with n= 325  +20.5bp | without n= 793  +34.8bp | diff  -14.3 [-27.9,-0.8]
+   2007-2012 with n= 243   -0.5bp | without n= 592  +11.3bp | diff  -11.9 [-32.9,+5.5]
+   2013-2019 with n= 305   +1.8bp | without n= 666   +5.8bp | diff   -4.0 [-12.0,+3.7]
+   2020-2026 with n= 331   +8.3bp | without n= 591   +2.4bp | diff   +5.9 [-5.1,+16.7]
+   2013-2026 with n= 636   +5.2bp | without n=1257   +4.2bp | diff   +1.0 [-5.5,+7.9]
+3 Yesterday volume >avg
+   1998-2006 with n= 528  +34.1bp | without n= 590  +27.6bp | diff   +6.4 [-7.0,+19.5]
+   2007-2012 with n= 374   +5.2bp | without n= 461  +10.1bp | diff   -4.9 [-17.6,+7.5]
+   2013-2019 with n= 423   +5.8bp | without n= 548   +3.6bp | diff   +2.2 [-3.7,+7.9]
+   2020-2026 with n= 395   +9.5bp | without n= 527   +0.7bp | diff   +8.8 [-1.8,+19.7]
+   2013-2026 with n= 818   +7.6bp | without n=1075   +2.2bp | diff   +5.4 [-0.5,+11.4]
+4 Yesterday strong close
+   1998-2006 with n= 340  +17.4bp | without n= 778  +36.4bp | diff  -19.0 [-34.5,-3.3]
+   2007-2012 with n= 218   +0.9bp | without n= 617  +10.4bp | diff   -9.5 [-27.4,+7.6]
+   2013-2019 with n= 257   +2.0bp | without n= 714   +5.5bp | diff   -3.5 [-12.5,+5.1]
+   2020-2026 with n= 244   +4.8bp | without n= 678   +4.4bp | diff   +0.5 [-14.4,+16.9]
+   2013-2026 with n= 501   +3.4bp | without n=1392   +4.9bp | diff   -1.6 [-10.6,+7.2]
+5 Narrow day NR7
+   1998-2006 with n= 171  +32.2bp | without n= 947  +30.4bp | diff   +1.8 [-16.4,+20.5]
+   2007-2012 with n= 119   +6.3bp | without n= 716   +8.2bp | diff   -1.9 [-17.2,+15.0]
+   2013-2019 with n= 150   +4.6bp | without n= 821   +4.5bp | diff   +0.1 [-9.0,+9.4]
+   2020-2026 with n= 130   -0.8bp | without n= 792   +5.4bp | diff   -6.2 [-19.6,+9.6]
+   2013-2026 with n= 280   +2.1bp | without n=1613   +4.9bp | diff   -2.8 [-10.8,+5.8]
+6 High volatility
+   1998-2006 with n= 398  +36.4bp | without n= 720  +27.5bp | diff   +8.9 [-6.7,+24.6]
+   2007-2012 with n= 333   +3.1bp | without n= 502  +11.0bp | diff   -7.9 [-21.8,+6.4]
+   2013-2019 with n= 380   +4.9bp | without n= 591   +4.3bp | diff   +0.6 [-5.9,+7.2]
+   2020-2026 with n= 463   +6.2bp | without n= 459   +2.8bp | diff   +3.4 [-6.3,+12.9]
+   2013-2026 with n= 843   +5.6bp | without n=1050   +3.6bp | diff   +2.0 [-4.1,+8.2]
+-- account view, 1x notional
+2013-2019 cost 2bp                           n= 971 net= +2.5bp [-0.4,+5.4] win=0.51 PF=1.15 per year=+3.5% maxDD=9.4% losing streak=11 worst day=-2.0% best 5% days share=253%
+2013-2019 cost 5.2 points as of that day     n= 971 net= -1.0bp [-3.9,+1.9] win=0.47 PF=0.95 per year=-1.4% maxDD=20.3% losing streak=11 worst day=-2.1% best 5% days share=-600%
+2013-2019 long only 2bp                      n= 482 net= +3.3bp [-1.0,+7.3] win=0.54 PF=1.23 per year=+2.3% maxDD=4.8% losing streak=6 worst day=-3.5% best 5% days share=178%
+2013-2019 high-vol only 2bp                  n= 380 net= +2.9bp [-2.6,+8.7] win=0.53 PF=1.16 per year=+1.6% maxDD=7.3% losing streak=7 worst day=-2.0% best 5% days share=236%
+2020-2026 cost 2bp                           n= 922 net= +2.5bp [-2.3,+7.5] win=0.51 PF=1.10 per year=+3.3% maxDD=14.2% losing streak=7 worst day=-5.2% best 5% days share=405%
+2020-2026 cost 5.2 points as of that day     n= 922 net= +1.7bp [-3.2,+6.7] win=0.50 PF=1.06 per year=+2.2% maxDD=16.8% losing streak=7 worst day=-5.2% best 5% days share=613%
+2020-2026 long only 2bp                      n= 471 net= +0.8bp [-5.0,+6.2] win=0.54 PF=1.04 per year=+0.6% maxDD=10.8% losing streak=8 worst day=-3.8% best 5% days share=900%
+2020-2026 high-vol only 2bp                  n= 463 net= +4.2bp [-4.1,+13.3] win=0.50 PF=1.14 per year=+2.8% maxDD=11.1% losing streak=8 worst day=-5.2% best 5% days share=310%
+2013-2026 cost 2bp                           n=1893 net= +2.5bp [-0.3,+5.5] win=0.51 PF=1.12 per year=+3.4% maxDD=14.2% losing streak=11 worst day=-5.2% best 5% days share=334%
+2013-2026 cost 5.2 points as of that day     n=1893 net= +0.3bp [-2.5,+3.2] win=0.49 PF=1.01 per year=+0.4% maxDD=20.3% losing streak=11 worst day=-5.2% best 5% days share=3079%
+2013-2026 long only 2bp                      n= 953 net= +2.1bp [-1.2,+5.4] win=0.54 PF=1.11 per year=+1.4% maxDD=10.8% losing streak=8 worst day=-3.8% best 5% days share=320%
+2013-2026 high-vol only 2bp                  n= 843 net= +3.6bp [-1.6,+9.4] win=0.51 PF=1.15 per year=+2.2% maxDD=11.1% losing streak=8 worst day=-5.2% best 5% days share=300%
+picked by prior volume 2013-2026 n=1890 ( 135/yr) win=0.53 gross=  +4.4bp [+1.7,+7.1] =   +6.3 pts/trade | net@2bp  +2.4 PF=1.11 | long  +3.9 short  +4.9

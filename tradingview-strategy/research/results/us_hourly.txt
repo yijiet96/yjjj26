@@ -1,0 +1,17 @@
+days in both 351 FinMind days 352
+   open max difference bp 0.0 days over 1bp 0
+   high max difference bp 0.0 days over 1bp 0
+   low max difference bp 0.07 days over 1bp 0
+   close max difference bp 0.0 days over 1bp 0
+QQQ daily, Yahoo bars  2025-2026 n= 192 ( 138/yr) win=0.57 gross= +13.8bp [+3.3,+25.1] =   +0.9 pts/trade | net@2bp +11.8 PF=1.56 | long  +9.3 short +17.8
+hourly bars 2453 2025-07-31 09:30:00 2026-12-23 15:30:00 bars per day {7: 348, 4: 3, 2: 1, 3: 1}
+stop .5, order in hour unknown: worst stopped 0.51
+   QQQ hourly          2025-2026 n= 191 ( 137/yr) win=0.33 gross= -23.0bp [-30.7,-15.4] =   -1.5 pts/trade | net@2bp -25.0 PF=0.34 | long -23.1 short -23.0
+stop .5, order in hour unknown: best stopped 0.23
+   QQQ hourly          2025-2026 n= 191 ( 137/yr) win=0.53 gross= +10.5bp [+0.7,+21.0] =   +0.7 pts/trade | net@2bp  +8.5 PF=1.40 | long  +5.9 short +14.6
+live after first hour, worst stopped 0.28
+   QQQ hourly          2025-2026 n= 184 ( 132/yr) win=0.47 gross=  -2.2bp [-10.7,+6.4] =   -0.1 pts/trade | net@2bp  -4.2 PF=0.83 | long  -2.7 short  -1.7
+live after first hour, best stopped 0.2
+   QQQ hourly          2025-2026 n= 184 ( 132/yr) win=0.54 gross=  +8.8bp [+0.0,+17.5] =   +0.6 pts/trade | net@2bp  +6.8 PF=1.33 | long  +5.1 short +12.3
+no stop (check) stopped 0.0
+   QQQ hourly          2025-2026 n= 191 ( 137/yr) win=0.56 gross= +13.2bp [+3.0,+24.1] =   +0.9 pts/trade | net@2bp +11.2 PF=1.53 | long  +8.2 short +17.8

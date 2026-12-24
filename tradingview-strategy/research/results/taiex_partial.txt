@@ -1,0 +1,17 @@
+sessions 254 2025-12-04 2026-12-23 median |open-close| bp 69 median range bp 147
+base (no stop)                     n= 140 win=0.46 gross=  +7.1bp net@2bp=  +5.1 [-8.2,+19.0] PF=1.19 total=+7.2% median=-6.2 best3=+8.7% worst=-252bp
+disaster stop 0.5                  n= 146 win=0.45 gross=  +7.2bp net@2bp=  +5.2 [-6.8,+17.9] PF=1.19 total=+7.5% median=-10.5 best3=+8.7% worst=-213bp
+fills 1 min late                   n= 140 win=0.46 gross=  +9.1bp net@2bp=  +7.1 [-5.3,+20.3] PF=1.29 total=+9.9% median=-4.6 best3=+8.7% worst=-204bp
+fills 2 min late                   n= 140 win=0.47 gross= +10.6bp net@2bp=  +8.6 [-4.0,+21.6] PF=1.37 total=+12.0% median=-2.6 best3=+8.3% worst=-180bp
+fills 5 min late                   n= 140 win=0.52 gross= +11.3bp net@2bp=  +9.3 [-2.6,+21.2] PF=1.43 total=+13.0% median=+1.7 best3=+7.9% worst=-225bp
+band x0.75                         n= 169 win=0.45 gross=  +9.0bp net@2bp=  +7.0 [-5.8,+19.8] PF=1.25 total=+11.8% median=-8.9 best3=+8.8% worst=-252bp
+band x1.5                          n= 102 win=0.40 gross=  +4.8bp net@2bp=  +2.8 [-10.8,+18.0] PF=1.11 total=+2.9% median=-10.8 best3=+7.5% worst=-157bp
+look 7                             n= 152 win=0.41 gross=  +5.5bp net@2bp=  +3.5 [-8.5,+17.1] PF=1.13 total=+5.3% median=-8.9 best3=+8.8% worst=-206bp
+look 28                            n= 137 win=0.42 gross=  +6.9bp net@2bp=  +4.9 [-12.0,+20.7] PF=1.18 total=+6.7% median=-8.9 best3=+8.8% worst=-252bp
+trend filter                       n=  78 win=0.51 gross= +14.8bp net@2bp= +12.8 [-5.4,+30.2] PF=1.54 total=+10.0% median=+3.6 best3=+8.7% worst=-252bp
+strong close                       n= 121 win=0.48 gross=  +7.2bp net@2bp=  +5.2 [-8.5,+19.6] PF=1.19 total=+6.3% median=-6.8 best3=+8.3% worst=-252bp
+long                               n=  74 win=0.47 gross=  +6.0bp net@2bp=  +4.0 [-8.5,+18.6] PF=1.21 total=+2.9% median=-3.3 best3=+4.5% worst=-122bp
+short                              n=  66 win=0.45 gross=  +8.4bp net@2bp=  +6.4 [-20.2,+30.0] PF=1.17 total=+4.2% median=-15.6 best3=+8.7% worst=-252bp
+m     2025Q4  2026Q1  2026Q2  2026Q3  2026Q4
+size     2.0    26.0    39.0    31.0    42.0
+mean    24.9    15.0    -0.1     7.7     7.6

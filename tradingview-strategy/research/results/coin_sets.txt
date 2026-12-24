@@ -1,0 +1,10 @@
+A 12 majors 2021-23      2h n= 877 /coin/mo=2.0 win=0.29 net=+0.217R [-0.101,+0.549] PF=1.32 hold=46h cost=0.084R without best 1%=+0.047R coins up=9/12
+A 12 majors 2021-23      4h n= 476 /coin/mo=1.1 win=0.28 net=+0.260R [-0.124,+0.732] PF=1.38 hold=91h cost=0.077R without best 1%=+0.031R coins up=7/12
+A 12 majors 2024-26      2h n= 877 /coin/mo=2.1 win=0.27 net=+0.242R [-0.141,+0.771] PF=1.35 hold=39h cost=0.062R without best 1%=-0.094R coins up=7/12
+A 12 majors 2024-26      4h n= 458 /coin/mo=1.1 win=0.24 net=+0.326R [-0.159,+0.996] PF=1.46 hold=74h cost=0.051R without best 1%=-0.001R coins up=9/12
+B next 12 2021-23        2h n= 871 /coin/mo=2.0 win=0.24 net=+0.065R [-0.195,+0.336] PF=1.09 hold=37h cost=0.061R without best 1%=-0.128R coins up=8/12
+B next 12 2021-23        4h n= 474 /coin/mo=1.1 win=0.30 net=+0.175R [-0.159,+0.558] PF=1.26 hold=79h cost=0.065R without best 1%=+0.049R coins up=9/12
+B next 12 2024-26        2h n= 745 /coin/mo=1.8 win=0.28 net=+0.034R [-0.165,+0.260] PF=1.05 hold=39h cost=0.052R without best 1%=-0.093R coins up=5/12
+B next 12 2024-26        4h n= 380 /coin/mo=0.9 win=0.27 net=+0.168R [-0.223,+0.703] PF=1.25 hold=79h cost=0.046R without best 1%=+0.015R coins up=9/12
+C 12 new coins 2024-26   2h n= 759 /coin/mo=1.8 win=0.27 net=+0.009R [-0.215,+0.238] PF=1.01 hold=39h cost=0.040R without best 1%=-0.120R coins up=7/12
+C 12 new coins 2024-26   4h n= 414 /coin/mo=1.0 win=0.27 net=+0.019R [-0.238,+0.294] PF=1.03 hold=68h cost=0.028R without best 1%=-0.119R coins up=5/12

@@ -1,0 +1,10 @@
+minute bars (truth)      2015-2019 n=734 gross=+4.68bp stopped=0.29
+minute bars (truth)      2020-2026 n=752 gross=+6.94bp stopped=0.24
+hourly, best order       2015-2019 n=737 gross=+5.00bp stopped=0.28
+hourly, best order       2020-2026 n=762 gross=+7.59bp stopped=0.24
+hourly, worst order      2015-2019 n=737 gross=-15.93bp stopped=0.51
+hourly, worst order      2020-2026 n=762 gross=-25.52bp stopped=0.48
+after 1st hour, best     2015-2019 n=698 gross=+3.73bp stopped=0.27
+after 1st hour, best     2020-2026 n=734 gross=+9.55bp stopped=0.21
+after 1st hour, worst    2015-2019 n=698 gross=-3.31bp stopped=0.35
+after 1st hour, worst    2020-2026 n=734 gross=-2.84bp stopped=0.30

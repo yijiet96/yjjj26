@@ -1,0 +1,15 @@
+days 2631 with 18:00-19:00 bars 2091 by weekday {0: 489, 1: 540, 2: 542, 3: 520, 4: 0}
+close 16:00 (rule)             2015-2020 n= 720 /mo=12.2 win=0.46 gross=+3.91 net=+1.91bp [-2.0,+5.9] PF=1.09 ann= +2.8% DD= 9.1% Sh=+0.38 worst=-174bp maxLoseStreak=11 hold=207m stopped=28%
+close 16:00 (rule)             2020-2027 n= 736 /mo=11.0 win=0.54 gross=+7.44 net=+5.44bp [+0.7,+10.4] PF=1.22 ann= +7.2% DD=14.1% Sh=+0.83 worst=-343bp maxLoseStreak=7 hold=195m stopped=23%
+exit 16:54                     2015-2020 n= 720 /mo=12.2 win=0.47 gross=+4.89 net=+2.89bp [-1.0,+6.9] PF=1.13 ann= +4.2% DD= 6.4% Sh=+0.55 worst=-174bp maxLoseStreak=10 hold=245m stopped=30%
+exit 16:54                     2020-2027 n= 736 /mo=11.0 win=0.54 gross=+7.66 net=+5.66bp [+0.7,+10.7] PF=1.21 ann= +7.5% DD=15.3% Sh=+0.82 worst=-343bp maxLoseStreak=7 hold=237m stopped=25%
+exit 19:00, Fri 16:54          2015-2020 n= 720 /mo=12.2 win=0.47 gross=+5.07 net=+3.07bp [-0.8,+7.0] PF=1.14 ann= +4.5% DD= 6.7% Sh=+0.57 worst=-174bp maxLoseStreak=10 hold=279m stopped=30%
+exit 19:00, Fri 16:54          2020-2027 n= 736 /mo=11.0 win=0.52 gross=+7.12 net=+5.12bp [+0.1,+10.2] PF=1.19 ann= +6.8% DD=17.5% Sh=+0.73 worst=-343bp maxLoseStreak=11 hold=272m stopped=26%
+exit 19:00, no Fri trades      2015-2020 n= 585 /mo= 9.9 win=0.46 gross=+2.59 net=+0.59bp [-4.3,+5.4] PF=1.03 ann= +0.7% DD=13.0% Sh=+0.10 worst=-174bp maxLoseStreak=10 hold=283m stopped=32%
+exit 19:00, no Fri trades      2020-2027 n= 587 /mo= 8.8 win=0.52 gross=+4.94 net=+2.94bp [-3.1,+9.2] PF=1.10 ann= +3.1% DD=20.4% Sh=+0.37 worst=-343bp maxLoseStreak=12 hold=275m stopped=27%
+close 16:00, no Fri trades     2015-2020 n= 585 /mo= 9.9 win=0.44 gross=+1.27 net=-0.73bp [-5.4,+3.7] PF=0.97 ann= -0.9% DD=15.8% Sh=-0.13 worst=-174bp maxLoseStreak=9 hold=204m stopped=30%
+close 16:00, no Fri trades     2020-2027 n= 587 /mo= 8.8 win=0.53 gross=+5.68 net=+3.68bp [-1.7,+9.2] PF=1.14 ann= +3.9% DD=15.0% Sh=+0.49 worst=-343bp maxLoseStreak=7 hold=190m stopped=24%
+
+real	0m3.140s
+user	0m5.048s
+sys	0m0.311s

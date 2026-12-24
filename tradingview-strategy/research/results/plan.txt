@@ -1,0 +1,10 @@
+2013+ net mean bp 2.52 sd bp 69.3 trades for t=2: 3014 years at 135/yr 22.3
+2020+ sd 81.8
+2026 sd bp 130.8 n 129 mean 2.1
+n=30: total net % median +0.5, 5% worst -4.3, chance of loss 0.44 | max drawdown median 2.7, 95% 6.1 | in points at 37,400: 5% worst -1602, dd95 2298
+n=60: total net % median +1.2, 5% worst -6.1, chance of loss 0.40 | max drawdown median 4.2, 95% 8.6 | in points at 37,400: 5% worst -2295, dd95 3219
+n=130: total net % median +2.9, 5% worst -8.1, chance of loss 0.34 | max drawdown median 6.2, 95% 12.4 | in points at 37,400: 5% worst -3014, dd95 4620
+2024-26 per trade pts mean 14.4 sd 330 2026 mean 18.9 sd 527
+cost points 4.7 bp at 37391 1.26 share of 4.5bp gross 0.28
+cost points 5.2 bp at 37391 1.39 share of 4.5bp gross 0.31
+cost points 7.2 bp at 37391 1.93 share of 4.5bp gross 0.43

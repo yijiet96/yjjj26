@@ -1,0 +1,35 @@
+QQQ rows 3161 2014-06-02 2026-12-23 bad OHLC rows 0 gaps >6 days 0
+  open-to-close return correlation with NQ minute file 0.9968 median abs diff bp 1.6 n 2631
+QQQ daily              2015-2019 n= 754 ( 151/yr) win=0.51 gross=  +1.7bp [-2.7,+6.4] =   +0.0 pts/trade | net@2bp  -0.3 PF=0.99 | long  +4.4 short  -0.8
+QQQ daily              2020-2024 n= 784 ( 141/yr) win=0.58 gross=  +7.3bp [+1.7,+13.1] =   +0.2 pts/trade | net@2bp  +5.3 PF=1.18 | long  +8.0 short  +6.7
+QQQ daily              2025-2026 n= 192 ( 138/yr) win=0.57 gross= +13.8bp [+3.3,+25.1] =   +0.9 pts/trade | net@2bp +11.8 PF=1.56 | long  +9.3 short +17.8
+y     2014   2015   2016   2017   2018   2019   2020   2021   2022   2023   2024   2025   2026
+size  81.0  153.0  158.0  154.0  146.0  143.0  132.0  146.0  138.0  135.0  151.0  140.0  134.0
+mean   3.8   -4.3   -1.1    0.9   13.8   -0.3    6.2    3.8   22.0    7.3    3.5    2.4   15.8
+  fresh window: best 3 [301, 335, 458] worst 3 [-265, -250, -152] bp; median 6.2; without best 3 +8.2; by half-year {Period('2025Q3', 'Q-DEC'): -0.3, Period('2025Q4', 'Q-DEC'): 16.7, Period('2026Q1', 'Q-DEC'): 12.1, Period('2026Q2', 'Q-DEC'): 6.8, Period('2026Q3', 'Q-DEC'): 5.4, Period('2026Q4', 'Q-DEC'): 41.8}
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/888549861290/scratchpad/code/us_recent.py", line 13, in <module>
+    x=get(s); bad=((x.high<x[['open','close']].max(axis=1)-1e-6)|(x.low>x[['open','close']].min(axis=1)+1e-6)); print(s,'rows',len(x),x.index[0].date(),x.index[-1].date(),'bad OHLC rows',int(bad.sum()),'gaps >6 days',int((x.index.to_series().diff().dt.days>6).sum())); x=x[~bad]; x['pc']=x.close.shift(1)
+  File "/tmp/claude-0/s/888549861290/scratchpad/code/us_recent.py", line 7, in get
+    r=urllib.request.urlopen(f'https://api.finmindtrade.com/api/v4/data?dataset=USStockPrice&data_id={s}&start_date=2014-06-01&end_date=2026-12-23',timeout=60).read(); assert json.loads(r)['status']==200; open(f,'wb').write(r)
+      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 495, in open
+    response = meth(req, response)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 604, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 533, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 402: Payment Required
+
+real	0m4.155s
+user	0m2.616s
+sys	0m0.289s

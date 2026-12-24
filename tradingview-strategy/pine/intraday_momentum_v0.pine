@@ -1,0 +1,245 @@
+//@version=6
+// 日內動能 v0：討論用原型，不是投資建議。
+// 想法：開盤後，價格走出「平常的波動範圍」，代表今天有人真的在推方向，就順著做；收盤時平倉，不留倉過夜。
+// 兩種執行方式：
+//   固定價位（預設）：當天第一根 K 棒收完（30 分鐘圖：台指期 09:15，美股開盤後 30 分鐘）才算出並掛上下兩張單，碰到才進場。
+//     一邊成交後，另一邊的單還留著，所以一天最多可能多、空各做一次；之後靠災難停損和收盤平倉出場，不用一直盯盤。
+//   每 30 分鐘檢查：範圍隨時間慢慢變寬，每 30 分鐘看一次收盤，站出去才進場，回到範圍內就出場。
+// 用法：指數期貨 30 分鐘 K 線。台指期 TXF1!、小台 MXF1!、微台 TMF1!；那斯達克 NQ1!、MNQ1!。也支援 5、10、15 分鐘。
+// 注意：台指期用 30 分鐘圖時，平倉提醒 13:45 才響，日盤已經收了，請自己在 13:40 前平倉；要完全照提醒做，請改用 5 分鐘圖。
+// 成本：預設單邊 0.005% 加 2 跳滑價，只適合指數期貨；台股個股另有證交稅和手續費，要先到「屬性」改成實際費率。
+//       若在「屬性」改了滑價，「輸入」裡的「滑價幾跳」也要填一樣，成本表才會準。
+//@strategy_alert_message {{strategy.order.alert_message}}
+strategy("日內動能 v0（走出平常範圍就順勢）", shorttitle="日內動能v0", overlay=true, initial_capital=3000000, default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, commission_type=strategy.commission.percent, commission_value=0.005, slippage=2, margin_long=10, margin_short=10, calc_on_every_tick=false, process_orders_on_close=false)
+
+int STEP = 30  // 「每 30 分鐘檢查」的間隔
+
+// ───── 設定 ─────
+string M1 = "固定價位（先掛單）"
+string M2 = "每 30 分鐘檢查"
+string G1 = "市場與時段"
+string i_mk = input.string("自動判斷", "交易時段", options=["自動判斷", "台指期日盤 08:45-13:45", "台股 09:00-13:30", "美股盤 09:30-16:00（紐約）", "自訂"], group=G1)
+string i_ss = input.session("0900-1500", "自訂時段", group=G1)
+string i_tz = input.string("Asia/Taipei", "自訂時區", group=G1)
+int i_flat = input.int(5, "收盤前幾分鐘平倉", minval=0, maxval=30, group=G1, tooltip="台指期 30 分鐘圖填 5：在 13:45 收盤價平倉，提醒響的時候日盤已經收了，來不及下單，所以請自己在 13:40 前平倉。要照提醒下單，請用 5 分鐘圖（13:40 平倉），或把這格改成 30（13:15 平倉）。那斯達克在美股收盤後還會繼續交易約 1 小時，沒有這個問題。")
+string G2 = "核心規則"
+string i_mode = input.string(M1, "執行方式", options=[M1, M2], group=G2)
+int LOOK = input.int(14, "用過去幾天算平常的波動", minval=5, maxval=60, group=G2)
+float i_mult = input.float(1.0, "範圍寬度倍數", minval=0.5, maxval=3.0, step=0.25, group=G2)
+string i_dir = input.string("多空都做", "方向", options=["多空都做", "只做多", "只做空"], group=G2)
+string G3 = "你的信念開關（預設關閉，打開後比較前後差別）"
+bool i_vol = input.bool(false, "成交量", group=G3, tooltip="固定價位：昨天的量要高於前 20 天平均。每 30 分鐘檢查：今天累積量要高於過去同時段平均。")
+bool i_dow = input.bool(false, "道氏大方向：只順著日線 20 日均線那一邊做", group=G3)
+bool i_can = input.bool(false, "裸K：收在振幅的最強 25%", group=G3, tooltip="固定價位：看昨天的日 K。每 30 分鐘檢查：看進場前那根 30 分鐘 K。")
+string G4 = "風險"
+float i_stop = input.float(0.5, "災難停損（平均日振幅的幾倍）", minval=0.1, maxval=3.0, step=0.05, group=G4)
+string i_sz = input.string("固定口數", "部位大小", options=["固定口數", "依風險百分比"], group=G4)
+float i_qty = input.float(1, "固定口數", minval=0.0001, group=G4)
+float i_risk = input.float(1.0, "停損時大約賠本金的幾 %（跳空會賠更多）", minval=0.1, maxval=10, step=0.1, group=G4)
+int SLIP = input.int(2, "滑價幾跳（和「屬性」裡的滑價填一樣）", minval=0, maxval=100, group=G4)
+
+// ───── 時段 ─────
+string mkAuto = str.startswith(syminfo.prefix, "TAIFEX") ? "TW" : str.startswith(syminfo.prefix, "TWSE") or str.startswith(syminfo.prefix, "TPEX") ? "TS" : "US"
+string mk = i_mk == "自動判斷" ? mkAuto : i_mk == "自訂" ? "X" : i_mk == "台指期日盤 08:45-13:45" ? "TW" : i_mk == "台股 09:00-13:30" ? "TS" : "US"
+string ss = mk == "TW" ? "0845-1345" : mk == "TS" ? "0900-1330" : mk == "US" ? "0930-1600" : i_ss
+bool fixed = i_mode == M1
+string tz = mk == "TW" or mk == "TS" ? "Asia/Taipei" : mk == "US" ? "America/New_York" : i_tz
+int openMin = int(str.tonumber(str.substring(ss, 0, 2))) * 60 + int(str.tonumber(str.substring(ss, 2, 4)))
+int endMin = int(str.tonumber(str.substring(ss, 5, 7))) * 60 + int(str.tonumber(str.substring(ss, 7, 9)))
+if not timeframe.isminutes or STEP % timeframe.multiplier != 0
+    runtime.error("請把圖表切到 30 分鐘（或 5、10、15 分鐘）再使用。")
+if endMin <= openMin
+    runtime.error("自訂時段不能跨過半夜 12 點，例如 1500-0500 目前不支援。")
+int tf = timeframe.multiplier
+int barMin = hour(time, tz) * 60 + minute(time, tz)
+int since = barMin + tf - openMin
+int yy = year(time, tz)
+int mm = month(time, tz)
+int dd = dayofmonth(time, tz)
+int wd = dayofweek(time, tz)
+bool isMon = wd == dayofweek.monday
+bool isFri = wd == dayofweek.friday
+// 美股休市或半天的日子，期貨照開但量很小、下午 1 點左右就收：不做，也不算進「平常波動」
+bool offA = isMon and ((mm == 1 or mm == 2) and dd >= 15 and dd <= 21 or mm == 5 and dd >= 25 or mm == 9 and dd <= 7)
+bool offB = mm == 6 and yy >= 2022 and (dd == 19 or dd == 18 and isFri or dd == 20 and isMon)
+bool offC = mm == 7 and (dd == 3 or dd == 4 or dd == 5 and isMon)
+bool offD = mm == 11 and (wd == dayofweek.thursday and dd >= 22 and dd <= 28 or isFri and dd >= 23 and dd <= 29) or mm == 12 and dd == 24
+bool usOff = mk == "US" and (offA or offB or offC or offD)
+bool inS = barMin >= openMin and barMin < endMin and not usOff
+// 台指期每月第三個星期三是最後交易日，近月合約 13:30 就收盤，要提早平倉
+int endToday = mk == "TW" and wd == dayofweek.wednesday and dd >= 15 and dd <= 21 ? 13 * 60 + 30 : endMin
+int dkey = yy * 10000 + mm * 100 + dd
+var int lastKey = 0
+bool newS = inS and dkey != lastKey
+bool isLast = inS and barMin + tf >= endToday - i_flat
+bool isCheck = inS and since % STEP == 0
+bool canEnter = since <= endMin - openMin - STEP and not isLast
+int slot = math.max(0, int(since / tf) - 1)
+
+// ───── 每個交易日開始時，用「已經結束的交易日」更新統計 ─────
+int NS = math.max(1, int((endMin - openMin) / tf))
+var matrix<float> mMove = matrix.new<float>(NS, LOOK + 1, na)
+var matrix<float> mVol = matrix.new<float>(NS, LOOK + 1, na)
+var array<float> aRange = array.new<float>()
+var array<float> aMove = array.new<float>()
+var array<float> aVol = array.new<float>()
+var int days = 0
+var int misaligned = 0
+var float dayOpen = na
+var float prevClose = na
+var float lastClose = na
+var float sHi = na
+var float sLo = na
+var float cumV = 0.0
+var float ema20 = na
+var float adr = na
+var float sigDay = na
+var float yVol = na
+var float yLoc = 0.5
+if newS
+    if not na(lastClose)
+        prevClose := lastClose
+        ema20 := na(ema20) ? lastClose : ema20 + (lastClose - ema20) * 2 / 21
+        yLoc := sHi > sLo ? (lastClose - sLo) / (sHi - sLo) : 0.5
+        array.push(aRange, sHi - sLo)
+        array.push(aMove, math.abs(lastClose / dayOpen - 1))
+        if array.size(aRange) > LOOK
+            array.shift(aRange)
+            array.shift(aMove)
+        adr := array.avg(aRange)
+        sigDay := array.size(aMove) == LOOK ? array.avg(aMove) : na
+        if array.size(aVol) == 20
+            yVol := array.sum(aVol) > 0 ? cumV / (array.sum(aVol) / 20) : na
+            array.shift(aVol)
+        array.push(aVol, cumV)
+    days += 1
+    misaligned += barMin == openMin ? 0 : 1
+    lastKey := dkey
+    dayOpen := open
+    sHi := high
+    sLo := low
+    cumV := 0.0
+    for r = 0 to NS - 1
+        matrix.set(mMove, r, days % (LOOK + 1), na)
+        matrix.set(mVol, r, days % (LOOK + 1), na)
+
+// ───── 同一時刻的平常波動與平常累積量（每 30 分鐘檢查用） ─────
+float sigma = na
+float rvol = na
+if inS and slot < NS
+    sHi := math.max(sHi, high)
+    sLo := math.min(sLo, low)
+    cumV += nz(volume)
+    lastClose := close
+    float s1 = 0.0
+    float s2 = 0.0
+    int n1 = 0
+    int n2 = 0
+    for k = 0 to LOOK
+        if k != days % (LOOK + 1)
+            float a = matrix.get(mMove, slot, k)
+            float b = matrix.get(mVol, slot, k)
+            if not na(a)
+                s1 += a
+                n1 += 1
+            if not na(b)
+                s2 += b
+                n2 += 1
+    if days > LOOK and n1 > 0
+        sigma := s1 / n1
+        rvol := n2 > 0 and s2 > 0 ? cumV / (s2 / n2) : na
+    matrix.set(mMove, slot, days % (LOOK + 1), math.abs(close / dayOpen - 1))
+    matrix.set(mVol, slot, days % (LOOK + 1), cumV)
+
+// ───── 上下緣：以「開盤價」和「昨收」較遠的一邊為基準，加上平常波動 ─────
+float width = i_mult * (fixed ? sigDay : sigma)
+float upper = math.max(dayOpen, prevClose) * (1 + width)
+float lower = math.min(dayOpen, prevClose) * (1 - width)
+if fixed
+    upper := math.ceil(upper / syminfo.mintick) * syminfo.mintick
+    lower := math.floor(lower / syminfo.mintick) * syminfo.mintick
+int trend = prevClose > ema20 ? 1 : prevClose < ema20 ? -1 : 0
+int nb = int(STEP / tf)
+float hh = ta.highest(high, nb)
+float ll = ta.lowest(low, nb)
+float loc = fixed ? yLoc : hh > ll ? (close - ll) / (hh - ll) : 0.5
+float vr = fixed ? yVol : rvol
+bool okL = i_dir != "只做空" and (not i_vol or nz(vr) > 1) and (not i_dow or trend > 0) and (not i_can or loc >= 0.75)
+bool okS = i_dir != "只做多" and (not i_vol or nz(vr) > 1) and (not i_dow or trend < 0) and (not i_can or loc <= 0.25)
+
+// ───── 部位大小 ─────
+float stopPts = i_stop * adr
+int stopTicks = int(math.max(1, math.round(nz(stopPts, syminfo.mintick) / syminfo.mintick)))
+float risk1 = stopPts * syminfo.pointvalue
+float qRisk = math.floor(strategy.equity * i_risk / 100 / risk1)
+float qty = i_sz == "固定口數" ? i_qty : nz(qRisk)
+float pos = strategy.position_size
+
+// ───── 提前收市的半天盤：等不到最後一根，下一根就取消掛單並補平倉 ─────
+if not inS or newS
+    strategy.cancel_all()
+    if pos != 0
+        strategy.close_all(comment="提前收市補平倉", immediately=true, alert_message="日內動能：提前收市，補平倉")
+
+// ───── 固定價位：開盤第一根收完就掛上下兩張單，每個方向一天最多一次 ─────
+if fixed and newS and not isLast and not na(upper) and qty > 0
+    if okL
+        strategy.entry("多", strategy.long, qty=qty, stop=upper, alert_message="日內動能：碰到上緣，做多")
+        strategy.exit("多停損", from_entry="多", loss=stopTicks, comment_loss="災難停損", alert_message="日內動能：多單災難停損")
+    if okS
+        strategy.entry("空", strategy.short, qty=qty, stop=lower, alert_message="日內動能：碰到下緣，做空")
+        strategy.exit("空停損", from_entry="空", loss=stopTicks, comment_loss="災難停損", alert_message="日內動能：空單災難停損")
+    alert("日內動能：今天上緣 " + str.tostring(upper, format.mintick) + "，下緣 " + str.tostring(lower, format.mintick) + "，停損距離 " + str.tostring(stopTicks * syminfo.mintick, format.mintick), alert.freq_once_per_bar_close)
+
+// ───── 每 30 分鐘檢查 ─────
+if not fixed and isCheck and not na(upper) and not na(adr)
+    bool goL = canEnter and close > upper and okL
+    bool goS = canEnter and close < lower and okS
+    if pos > 0 and close < upper and not goS
+        strategy.close("多", comment="回到範圍內", alert_message="日內動能：多單回到範圍內，出場")
+    if pos < 0 and close > lower and not goL
+        strategy.close("空", comment="回到範圍內", alert_message="日內動能：空單回到範圍內，出場")
+    if goL and pos <= 0 and qty > 0
+        strategy.entry("多", strategy.long, qty=qty, alert_message="日內動能：進場做多")
+        strategy.exit("多停損", from_entry="多", loss=stopTicks, comment_loss="災難停損", alert_message="日內動能：多單災難停損")
+    if goS and pos >= 0 and qty > 0
+        strategy.entry("空", strategy.short, qty=qty, alert_message="日內動能：進場做空")
+        strategy.exit("空停損", from_entry="空", loss=stopTicks, comment_loss="災難停損", alert_message="日內動能：空單災難停損")
+
+// ───── 收盤前一定平倉 ─────
+if isLast
+    strategy.cancel_all()
+    strategy.close_all(comment="收盤平倉", immediately=true, alert_message="日內動能：收盤前平倉")
+
+// ───── 圖與成本表 ─────
+plot(inS ? upper : na, "上緣", color=color.new(#0F766E, 0), style=plot.style_linebr)
+plot(inS ? lower : na, "下緣", color=color.new(#B45309, 0), style=plot.style_linebr)
+var table tb = table.new(position.top_right, 2, 9, bgcolor=color.new(#0F172A, 5), border_width=1, border_color=color.new(#475569, 60))
+row(int r, string a, string b, color c) =>
+    table.cell(tb, 0, r, a, text_color=#CBD5E1, text_halign=text.align_left, text_size=size.small)
+    table.cell(tb, 1, r, b, text_color=c, text_halign=text.align_right, text_size=size.small)
+if barstate.islastconfirmedhistory or barstate.isrealtime
+    int n = strategy.closedtrades
+    float g = 0.0
+    float c = 0.0
+    if n > 0
+        for i = 0 to n - 1
+            float pe = strategy.closedtrades.entry_price(i)
+            float px = strategy.closedtrades.exit_price(i)
+            float q = strategy.closedtrades.size(i)
+            float sl = 2 * SLIP * syminfo.mintick / pe
+            g += math.sign(q) * (px - pe) / pe + sl
+            c += sl + strategy.closedtrades.commission(i) / (math.abs(q) * pe * syminfo.pointvalue)
+    float share = g > 0 ? c / g * 100 : na
+    color W = #F8FAFC
+    bool warn = misaligned * 10 > days
+    string noVal = not fixed and not inS ? "現在不是交易時段" : "資料不足"
+    row(0, not fixed ? "上緣（收盤站上做多）" : okL ? "上緣（碰到做多）" : "上緣（今天不做多）", warn ? "K 棒沒對齊開盤，請改用 5 或 15 分鐘圖" : na(upper) ? noVal : str.tostring(upper, format.mintick), warn ? #FCA5A5 : W)
+    row(1, not fixed ? "下緣（收盤跌破做空）" : okS ? "下緣（碰到做空）" : "下緣（今天不做空）", na(lower) ? noVal : str.tostring(lower, format.mintick), W)
+    row(2, "災難停損距離", na(stopPts) ? "-" : str.tostring(stopTicks * syminfo.mintick, "#,###.##") + " 點", W)
+    row(3, "1 口碰到災難停損", na(risk1) ? "-" : str.tostring(risk1, "#,###") + " " + syminfo.currency + (qty > 0 ? "" : "（超過單筆上限，算出 0 口，不會下單）"), na(risk1) or qty > 0 ? W : #FCA5A5)
+    row(4, "日線方向／量能", (trend > 0 ? "偏多" : trend < 0 ? "偏空" : "-") + "／" + (na(vr) ? "-" : str.tostring(vr, "0.00") + " 倍"), W)
+    row(5, "交易筆數（勝率）", str.tostring(n) + (n > 0 ? "（" + str.tostring(100.0 * strategy.wintrades / n, "#") + "%）" : ""), W)
+    row(6, "每筆毛利（扣成本前）", n > 0 ? str.tostring(10000 * g / n, "0.0") + " bp" : "-", W)
+    row(7, "每筆成本（含滑價）", n > 0 ? str.tostring(10000 * c / n, "0.0") + " bp" : "-", W)
+    row(8, "成本吃掉毛利", n == 0 ? "-" : na(share) ? "毛利是負的" : str.tostring(share, "#") + "%", na(share) or share > 50 ? #FCA5A5 : share > 33 ? #FCD34D : #86EFAC)

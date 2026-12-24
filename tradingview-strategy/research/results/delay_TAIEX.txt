@@ -1,0 +1,15 @@
+== TAIEX
+stop 0.5 live after 0m flat 0m early 2020-2027 n= 121 /mo=10.3 win=0.52 gross=+10.55 net=+8.55bp [-6.3,+24.1] PF=1.28 ann=+10.5% DD= 6.5% Sh=+1.03 worst=-210bp maxLoseStreak=9 hold=148m stopped=31%
+stop 0.5 live after 1m flat 0m early 2020-2027 n= 121 /mo=10.3 win=0.52 gross=+10.55 net=+8.55bp [-6.3,+24.1] PF=1.28 ann=+10.5% DD= 6.5% Sh=+1.03 worst=-210bp maxLoseStreak=9 hold=148m stopped=31%
+stop 0.5 live after 5m flat 0m early 2020-2027 n= 121 /mo=10.3 win=0.52 gross=+10.55 net=+8.55bp [-6.3,+24.1] PF=1.28 ann=+10.5% DD= 6.5% Sh=+1.03 worst=-210bp maxLoseStreak=9 hold=148m stopped=31%
+stop 0.5 live after 15m flat 0m early 2020-2027 n= 120 /mo=10.2 win=0.51 gross=+5.83 net=+3.83bp [-10.6,+19.6] PF=1.12 ann= +4.7% DD= 6.1% Sh=+0.48 worst=-210bp maxLoseStreak=9 hold=144m stopped=31%
+stop 0.5 live after 30m flat 0m early 2020-2027 n= 118 /mo=10.0 win=0.53 gross=+11.35 net=+9.35bp [-4.8,+23.6] PF=1.32 ann=+11.2% DD= 4.6% Sh=+1.13 worst=-210bp maxLoseStreak=8 hold=145m stopped=28%
+stop 0.5 live after 5m flat 5m early 2020-2027 n= 119 /mo=10.1 win=0.49 gross=+10.05 net=+8.05bp [-5.8,+23.4] PF=1.28 ann= +9.7% DD= 4.2% Sh=+0.99 worst=-210bp maxLoseStreak=5 hold=147m stopped=29%
+stop 0.5 live after 30m flat 5m early 2020-2027 n= 116 /mo= 9.8 win=0.51 gross=+10.98 net=+8.98bp [-3.9,+22.7] PF=1.33 ann=+10.6% DD= 4.0% Sh=+1.11 worst=-210bp maxLoseStreak=5 hold=144m stopped=26%
+stop 0.0 live after 0m flat 0m early 2020-2027 n= 121 /mo=10.3 win=0.55 gross=+8.12 net=+6.12bp [-11.0,+24.2] PF=1.18 ann= +7.5% DD= 7.2% Sh=+0.63 worst=-508bp maxLoseStreak=7 hold=189m stopped=0%
+stop 0.0 live after 1m flat 0m early 2020-2027 n= 121 /mo=10.3 win=0.55 gross=+8.12 net=+6.12bp [-11.0,+24.2] PF=1.18 ann= +7.5% DD= 7.2% Sh=+0.63 worst=-508bp maxLoseStreak=7 hold=189m stopped=0%
+stop 0.0 live after 5m flat 0m early 2020-2027 n= 121 /mo=10.3 win=0.55 gross=+8.05 net=+6.05bp [-11.0,+24.2] PF=1.17 ann= +7.4% DD= 7.3% Sh=+0.62 worst=-508bp maxLoseStreak=7 hold=189m stopped=0%
+stop 0.0 live after 15m flat 0m early 2020-2027 n= 120 /mo=10.2 win=0.55 gross=+6.97 net=+4.97bp [-12.2,+22.3] PF=1.14 ann= +6.1% DD= 7.6% Sh=+0.52 worst=-508bp maxLoseStreak=7 hold=186m stopped=0%
+stop 0.0 live after 30m flat 0m early 2020-2027 n= 118 /mo=10.0 win=0.56 gross=+8.92 net=+6.92bp [-9.7,+23.7] PF=1.21 ann= +8.3% DD= 6.3% Sh=+0.73 worst=-508bp maxLoseStreak=6 hold=180m stopped=0%
+stop 0.0 live after 5m flat 5m early 2020-2027 n= 119 /mo=10.1 win=0.52 gross=+8.72 net=+6.72bp [-8.7,+23.3] PF=1.21 ann= +8.1% DD= 5.9% Sh=+0.71 worst=-509bp maxLoseStreak=5 hold=187m stopped=0%
+stop 0.0 live after 30m flat 5m early 2020-2027 n= 116 /mo= 9.8 win=0.53 gross=+9.26 net=+7.26bp [-8.2,+23.1] PF=1.24 ann= +8.6% DD= 6.4% Sh=+0.79 worst=-509bp maxLoseStreak=5 hold=178m stopped=0%
