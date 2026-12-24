@@ -15,45 +15,47 @@
 //         賣出的當晚不要買別檔，等下一次收盤再看表格。開盤後表格不會自己更新，要重新整理網頁。
 // 成本：預設每張單 2.2 美元（moomoo 美國公司、非美國居民、100 股以內的估算）加 3 跳滑價。新加坡公司有免佣金優惠時約 1.2 美元。換市場或券商，要到「屬性」改成實際費率。
 // 沒做的事：腳本不會看新聞、不會自動下單，也不知道您實際買了什麼。
+// 可靠度：測試前寫了五項標準，現在這個版本（每筆 50%）只過兩項，不要當成已經證明會賺的工具。細節在 README 第 8 節。
 strategy("拉回買進、創新高賣出 v1.1", shorttitle="拉回買 v1.1", overlay=true, initial_capital=3000, default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, commission_type=strategy.commission.cash_per_order, commission_value=2.2, slippage=3, margin_long=100, margin_short=50, calc_on_every_tick=false, process_orders_on_close=false, behind_chart=false, calc_bars_count=5000)
 
 // ───── 設定 ─────
 string G1 = "您的帳戶"
-float i_cash = input.float(3000, "帳戶金額（美元）", minval=100, step=100, group=G1, tooltip="只影響表格的「可買股數」。10 萬台幣大約 3,000 美元，請改成您帳戶的實際金額。和紀錄表的「計畫股數」不同時，以紀錄表為準。")
-float i_pct = input.float(50, "每筆用帳戶的幾 %", minval=5, maxval=95, step=5, group=G1, tooltip="表格和回測都用這個比例。建議先用 50% 做滿 10 筆，沒問題再考慮加到 95%。最多只能設 95%：開盤如果跳高，才不會買不起算好的股數。")
+float i_cash = input.float(3000, "帳戶金額（美元）", minval=100, step=100, group=G1, tooltip="只影響表格的「可買股數」。10 萬台幣大約 3,000 美元，請改成您帳戶的實際金額。和紀錄表的「計畫股數」不同時，以紀錄表為準；SPY、QQQ 的計畫股數不到 2 股，就整筆改買 SPYM、QQQM。", display=display.none)
+float i_pct = input.float(50, "每筆用帳戶的幾 %", minval=5, maxval=95, step=5, group=G1, tooltip="表格和回測都用這個比例。建議先用 50% 做滿 10 筆，沒問題再考慮加到 95%。最多只能設 95%：開盤如果跳高，才不會買不起算好的股數。", display=display.none)
 string G2 = "規則（測試過的數字，建議不要改）"
-float i_rsi = input.float(10, "買：RSI(2) 低於", minval=1, maxval=30, step=1, group=G2)
-int i_len = input.int(200, "大趨勢用幾日均線", minval=50, maxval=300, group=G2)
-int i_new = input.int(10, "賣：創幾日新高", minval=3, maxval=60, group=G2)
-float i_brk = input.float(3, "賣：跌破均線幾 % 算趨勢壞了", minval=0, maxval=30, step=0.5, group=G2)
-int i_max = input.int(40, "賣：最多抱幾個交易日", minval=2, maxval=200, group=G2)
+float i_rsi = input.float(10, "買：RSI(2) 低於", minval=1, maxval=30, step=1, group=G2, display=display.none)
+int i_len = input.int(200, "大趨勢用幾日均線", minval=50, maxval=300, group=G2, display=display.none)
+int i_new = input.int(10, "賣：創幾日新高", minval=3, maxval=60, group=G2, display=display.none)
+float i_brk = input.float(3, "賣：跌破均線幾 % 算趨勢壞了", minval=0, maxval=30, step=0.5, group=G2, display=display.none)
+int i_max = input.int(40, "賣：最多抱幾個交易日", minval=2, maxval=200, group=G2, display=display.none)
 string SHORT = "多空都做（做空沒通過測試，只供觀察）"
-string i_dir = input.string("只做多", "方向", options=["只做多", SHORT], group=G2, tooltip="做空是把規則整個反過來。52 檔基金的歷史測試：勝率 57%，但每筆平均賠 0.4%。")
+string i_dir = input.string("只做多", "方向", options=["只做多", SHORT], group=G2, tooltip="做空是把規則整個反過來。52 檔基金的歷史測試：勝率 57%，但每筆平均賠 0.4%。", display=display.none)
 string G3 = "表格要看哪些標的"
 string GA = "大盤：SPY、QQQ、IWM（建議）"
 string GB = "醫療：XLV、IBB、XBI（目前只做紙上，先不要選）"
 string GC = "自選三檔"
-string i_grp = input.string(GA, "真錢做哪一組", options=[GA, GB, GC], group=G3, tooltip="大盤三檔 2002 年以來每個時期都有賺，跌得也比較淺；醫療三檔在 2002–2008 年和 2015–2019 年沒賺。選「自選三檔」才會用下面三格。")
-string u1 = input.symbol("AMEX:SPY", "自選 1", group=G3)
-string u2 = input.symbol("NASDAQ:QQQ", "自選 2", group=G3)
-string u3 = input.symbol("AMEX:IWM", "自選 3", group=G3)
+string i_grp = input.string(GA, "真錢做哪一組", options=[GA, GB, GC], group=G3, tooltip="大盤三檔 2002 年以來每個時期都有賺，跌得也比較淺；醫療三檔在 2002–2008 年和 2015–2019 年沒賺。選「自選三檔」才會用下面三格。", display=display.none)
+string u1 = input.symbol("AMEX:SPY", "自選 1", group=G3, display=display.none)
+string u2 = input.symbol("NASDAQ:QQQ", "自選 2", group=G3, display=display.none)
+string u3 = input.symbol("AMEX:IWM", "自選 3", group=G3, display=display.none)
 string s1 = i_grp == GA ? "AMEX:SPY" : i_grp == GB ? "AMEX:XLV" : u1
 string s2 = i_grp == GA ? "NASDAQ:QQQ" : i_grp == GB ? "NASDAQ:IBB" : u2
 string s3 = i_grp == GA ? "AMEX:IWM" : i_grp == GB ? "AMEX:XBI" : u3
 bool x4 = input.bool(true, "紙上練習 1", group=G3, inline="b")
-string s4 = input.symbol("AMEX:XLV", "", group=G3, inline="b", tooltip="練習用，表格會標「紙上」。等大盤訊號的期間，用這三檔練習看訊號、下單和記錄，不要用真錢。不想看就取消打勾。")
+string s4 = input.symbol("AMEX:XLV", "", group=G3, inline="b", tooltip="練習用，表格會標「紙上」。等大盤訊號的期間，用這三檔練習看訊號、下單和記錄，不要用真錢。不想看就取消打勾。", display=display.none)
 bool x5 = input.bool(true, "紙上練習 2", group=G3, inline="c")
-string s5 = input.symbol("NASDAQ:IBB", "", group=G3, inline="c")
+string s5 = input.symbol("NASDAQ:IBB", "", group=G3, inline="c", display=display.none)
 bool x6 = input.bool(true, "紙上練習 3", group=G3, inline="d")
-string s6 = input.symbol("AMEX:XBI", "", group=G3, inline="d")
+string s6 = input.symbol("AMEX:XBI", "", group=G3, inline="d", display=display.none)
 string G4 = "回測與顯示"
-int i_from = input.time(timestamp("2009-01-01T00:00:00"), "回測從哪一天開始", group=G4)
+int i_from = input.time(timestamp("2009-01-01T00:00:00"), "回測從哪一天開始", group=G4, display=display.none)
 bool i_tab = input.bool(true, "顯示表格", group=G4)
-string i_size = input.string("一般", "表格字體", options=["小", "一般", "大"], group=G4)
+string i_size = input.string("一般", "表格字體", options=["小", "一般", "大"], group=G4, display=display.none)
 
 if not timeframe.isdaily or timeframe.multiplier != 1
     runtime.error("請把圖切到日線（1D）再使用。")
-if syminfo.timezone != "America/New_York"
+string ST = syminfo.type
+if syminfo.timezone != "America/New_York" or ST == "forex" or ST == "cfd" or ST == "commodity" or ST == "crypto" or ST == "futures" or ST == "index"
     runtime.error("請把圖切到 SPY、QQQ 或 IWM 的日線再使用。這個腳本只看美股。")
 
 // ───── 規則 ─────
@@ -159,7 +161,7 @@ if (barstate.islastconfirmedhistory or barstate.isrealtime) and barstate.isconfi
         row += 1
     string dayTxt = str.format_time(time, "yyyy-MM-dd", syminfo.timezone)
     table.cell(ft, 0, 0, inSession ? "美股交易中：這是前一個交易日 " + dayTxt + " 的訊號。漏掉買訊就算了，漏掉賣訊就盡快補賣。" : "訊號日 " + dayTxt + "（美國日期），只在下一個美股開盤有效。開盤後表格不會自己更新，要重新整理網頁。", text_color=inSession ? color.new(#b3423a, 0) : INK, text_size=TS, text_halign=text.align_left)
-    table.cell(ft, 0, 1, "真錢和練習各自一次只抱一檔；兩檔以上同時可買，選 ★（練習選 ☆）。賣出當晚不買別檔。抱滿 " + str.tostring(i_max) + " 個交易日也要賣。" + (x4 or x5 or x6 ? "標「紙上」的只做練習。" : ""), text_color=DIM, text_size=TS, text_halign=text.align_left)
+    table.cell(ft, 0, 1, "真錢和練習各自一次只抱一檔；兩檔以上同時可買，選 ★（練習選 ☆）。\n賣出當晚不買別檔。抱滿 " + str.tostring(i_max) + " 個交易日也要賣。" + (x4 or x5 or x6 ? "標「紙上」的只做練習。" : ""), text_color=DIM, text_size=TS, text_halign=text.align_left)
 
 // ───── 提醒（TradingView 付費方案才能用；免費版請每天自己看表格） ─────
 f_msg(string sym, bool b, int e) =>

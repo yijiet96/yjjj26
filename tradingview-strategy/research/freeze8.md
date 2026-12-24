@@ -1,7 +1,7 @@
 # Note 8 - which funds, and one account detail (written AFTER seeing results)
 
 2026-12-24. Unlike freeze 2 to 7 this is not a prediction. It records two decisions that were made after looking at results, so that nobody mistakes them for a test.
-The rule itself (P1b, freeze 5 and 6) is unchanged: buy the next open when the close is above the 200-day average and RSI(2) < 10; sell the next open after a 10-day closing high, a close more than 3% below the average, or 40 trading days.
+The rule itself (P1b, freeze 6 and 7) is unchanged: buy the next open when the close is above the 200-day average and RSI(2) < 10; sell the next open after a 10-day closing high, a close more than 3% below the average, or 40 trading days.
 
 ## 1. After a sale, wait for the next close before buying again
 
@@ -71,3 +71,6 @@ These alternatives were only run once and did not go through the checks the rule
 ## Corrections
 
 - 2026-12-24: two period labels in section 2 said 1993. The price files start in July 1998 (SPY), March 1999 (QQQ) and May 2000 (IWM), and the first signal is on 1999-04-30, so the figures cover 1999 onward. The figures themselves did not change; 117 of the 137 trades are in 2002-2008. The comparison from 2002 was added.
+- 2026-12-24: the rule is P1b of freeze 6 and 7, not freeze 5 (which tests the older exit above the 5-day average).
+- 2026-12-24: the comparison with a random uptrend day in section 2 counts every signal and deducts slippage only. With more redraws its lower end from 1999 is 0.00, not +0.01. For the live version after broker fees see freeze 9, section 4: +0.23% (-0.20 to +0.64), so mark 4 of freeze 2 is not met.
+- 2026-12-24: 1999-2008 was not used to choose the buy and sell rules, but 2002-2008 was part of the comparison between the two lists, so it is not untouched evidence for the choice of list. After broker fees on a 50% order it is about +0.67% (-0.01 to +1.35).
