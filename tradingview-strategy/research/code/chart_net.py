@@ -11,4 +11,4 @@ for y,t in ((6.35,'那斯達克，扣 2 bp 成本'),(2.35,'台指期小台，扣
 a.axvline(0,color=INK2,lw=1.1,zorder=2); a.text(0,6.75,'不賺不賠',ha='center',va='bottom',fontsize=10,color=INK2)
 a.set_xlim(-6,25); a.set_ylim(.1,6.7); a.set_yticks([]); a.set_xticks([-5,0,5,10,15,20,25]); a.grid(axis='x',color=GRID,lw=.8,zorder=0); a.tick_params(colors=INK2,length=0,labelsize=10.5); [s.set_visible(False) for s in a.spines.values()]
 f.text(.03,.945,'扣掉成本後，兩個市場都只剩一點點；那斯達克多一些',fontsize=15.5,color=INK,weight='bold',va='center'); f.text(.03,.885,'每筆平均報酬與 95% 區間（bp＝萬分之一）。區間碰到 0，代表還分不出有沒有賺',fontsize=11,color=INK2,va='center')
-f.text(.03,.055,'同一套規則：碰到上下緣進場、收盤平倉。那斯達克含災難停損：前兩列用期貨 1 分鐘資料，第三列用 QQQ 小時線推估。台指期用日行情，沒有停損。\n兩個市場的差距在統計上還分不出來。資料：Hugging Face 公開 1 分鐘資料集、Yahoo Finance、臺灣期貨交易所；自行計算',fontsize=9,color=INK2,va='center'); f.savefig('/home/user/yjjj26/tradingview-strategy/images/net_by_market.png',facecolor='white')
+f.text(.03,.055,'同一套規則：碰到上下緣進場、收盤平倉。那斯達克含停損：前兩列用期貨 1 分鐘資料，第三列用 QQQ 小時線推估。台指期用日行情，沒有停損。\n兩個市場的差距在統計上還分不出來。資料：Hugging Face 公開 1 分鐘資料集、Yahoo Finance、臺灣期貨交易所；自行計算',fontsize=9,color=INK2,va='center'); f.savefig('/home/user/yjjj26/tradingview-strategy/images/net_by_market.png',facecolor='white')
