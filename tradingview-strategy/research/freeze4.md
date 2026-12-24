@@ -1,6 +1,6 @@
 # Freeze 4 - the one look at the final small-coin period
 
-Written 2026-12-24 05:50 UTC and committed before any coin data after 2025-06-30 was looked at.
+Written 2026-12-24 05:27 UTC (commit time) and committed before any coin data after 2025-06-30 was looked at.
 
 ## What happened in validation (2024-01..2025-06), rules exactly as in freeze3.md
 | Rule | Trades (5 slots) | Win rate | Net per trade | Verdict |

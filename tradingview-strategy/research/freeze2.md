@@ -1,6 +1,6 @@
 # Freeze 2 - rules with a win rate of 60%+ for a NT$100,000 account
 
-Written 2026-12-24 05:20 UTC, committed before any test below was run. Nothing here is a result.
+Written 2026-12-24 05:12 UTC (commit time), committed before any test below was run. Nothing here is a result.
 
 ## Why a new round
 The owner's answers change the problem: total capital NT$100,000 (about US$3,000), win rate of 60% or more wanted, both long and short, US healthcare stocks (one broker app), small crypto coins, possibly Taiwan stocks, signals from TradingView. One MNQ contract needs more margin than the whole account, so the intraday futures rule of round 1 cannot be traded.

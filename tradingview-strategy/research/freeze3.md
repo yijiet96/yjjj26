@@ -1,6 +1,6 @@
 # Freeze 3 - small-coin rules that go to validation
 
-Written 2026-12-24 05:35 UTC and committed before any coin data after 2023-12-31 was looked at. Follows the plan in freeze2.md (design 2020-2023, validation 2024-01..2025-06, final 2025-07..2026-11).
+Written 2026-12-24 05:22 UTC (commit time) and committed before any coin data after 2023-12-31 was looked at. Follows the plan in freeze2.md (design 2020-2023, validation 2024-01..2025-06, final 2025-07..2026-11).
 
 ## What the design period showed (2020-06..2023-12, about 430 settings looked at, so these numbers are flattering)
 | Idea | Result in design | Decision |
