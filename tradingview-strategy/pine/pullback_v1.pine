@@ -1,20 +1,21 @@
 //@version=6
-// 拉回買進、創新高賣出 v1：日線策略，不是投資建議。
+// 拉回買進、創新高賣出 v1.1：日線策略，不是投資建議。
 // 想法：大趨勢向上（收盤在 200 日均線之上）時，短線急跌兩三天常會彈回來。拉回時買，等股價重新創 10 日新高才賣。
 // 規則（只做多，一次只抱一檔）：
 //   買：收盤在 200 日均線之上，而且 RSI(2) 低於 10 → 隔天開盤買。同一天有兩檔以上符合，買 RSI 最低的那檔。
 //   賣：收盤是最近 10 天最高的收盤價 → 隔天開盤賣。
 //       收盤跌到 200 日均線以下超過 3%（趨勢壞了）→ 隔天開盤賣。
 //       抱滿 40 個交易日 → 隔天開盤賣。
-// 標的：建議做大盤三檔 SPY、QQQ、IWM；醫療三檔 XLV、IBB、XBI 也可以選，但歷史上起伏大很多。
+// 標的：真錢只做大盤三檔 SPY、QQQ、IWM。醫療三檔 XLV、IBB、XBI 放在表格下半部，標「紙上」，等大盤訊號的期間拿來練習。
 // 用法：把圖切到要做的那三檔之一的「日線」。每天晚上美股開盤前約 1 小時看一次（美國夏令時間是台灣 20:30，冬令時間是 21:30）：
 //       先重新整理網頁，再看右上角表格，有訊號就在開盤前把單下好。清晨剛收盤時的價格可能還會修正，不要以那時的表格為準。
 //       「下次開盤」通常就是當晚；週五收盤的訊號要等下週一晚上，遇到美股休市再順延。
 // 看表格：手上沒有持股時只看「沒有持股」那欄；手上有某一檔時只看那一檔的「手上有這檔」那欄。
+//         藍色、橘色格子是真錢要做的事；灰色格子是紙上練習。真錢和練習分開看，各自一次只抱一檔。
 //         賣出的當晚不要買別檔，等下一次收盤再看表格。
-// 成本：預設每張單 2.2 美元（moomoo 美國帳戶、非美國居民、100 股以內的估算）加 3 跳滑價。換市場或券商，要到「屬性」改成實際費率。
+// 成本：預設每張單 2.2 美元（moomoo 美國公司、非美國居民、100 股以內的估算）加 3 跳滑價。新加坡公司有免佣金優惠時約 1.2 美元。換市場或券商，要到「屬性」改成實際費率。
 // 沒做的事：腳本不會看新聞、不會自動下單，也不知道您實際買了什麼。
-strategy("拉回買進、創新高賣出 v1", shorttitle="拉回買 v1", overlay=true, initial_capital=3000, default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, commission_type=strategy.commission.cash_per_order, commission_value=2.2, slippage=3, margin_long=100, margin_short=50, calc_on_every_tick=false, process_orders_on_close=false, behind_chart=false)
+strategy("拉回買進、創新高賣出 v1.1", shorttitle="拉回買 v1.1", overlay=true, initial_capital=3000, default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, commission_type=strategy.commission.cash_per_order, commission_value=2.2, slippage=3, margin_long=100, margin_short=50, calc_on_every_tick=false, process_orders_on_close=false, behind_chart=false)
 
 // ───── 設定 ─────
 string G1 = "您的帳戶"
@@ -39,12 +40,12 @@ string u3 = input.symbol("AMEX:IWM", "自選 3", group=G3)
 string s1 = i_grp == GA ? "AMEX:SPY" : i_grp == GB ? "AMEX:XLV" : u1
 string s2 = i_grp == GA ? "NASDAQ:QQQ" : i_grp == GB ? "NASDAQ:IBB" : u2
 string s3 = i_grp == GA ? "AMEX:IWM" : i_grp == GB ? "AMEX:XBI" : u3
-bool x4 = input.bool(false, "紙上練習 1", group=G3, inline="b")
-string s4 = input.symbol("NYSE:LLY", "", group=G3, inline="b", tooltip="單一醫藥股沒有通過測試，表格會標「紙上」。打勾才會顯示。")
-bool x5 = input.bool(false, "紙上練習 2", group=G3, inline="c")
-string s5 = input.symbol("NASDAQ:VRTX", "", group=G3, inline="c")
-bool x6 = input.bool(false, "紙上練習 3", group=G3, inline="d")
-string s6 = input.symbol("NASDAQ:GILD", "", group=G3, inline="d")
+bool x4 = input.bool(true, "紙上練習 1", group=G3, inline="b")
+string s4 = input.symbol("AMEX:XLV", "", group=G3, inline="b", tooltip="練習用，表格會標「紙上」。等大盤訊號的期間，用這三檔練習看訊號、下單和記錄，不要用真錢。不想看就取消打勾。")
+bool x5 = input.bool(true, "紙上練習 2", group=G3, inline="c")
+string s5 = input.symbol("NASDAQ:IBB", "", group=G3, inline="c")
+bool x6 = input.bool(true, "紙上練習 3", group=G3, inline="d")
+string s6 = input.symbol("AMEX:XBI", "", group=G3, inline="d")
 string G4 = "回測與顯示"
 int i_from = input.time(timestamp("2009-01-01T00:00:00"), "回測從哪一天開始", group=G4)
 bool i_tab = input.bool(true, "顯示表格", group=G4)
@@ -118,19 +119,23 @@ f_row(int row, string sym, float c, float m, float r, bool b, int e, bool best, 
     else
         color gb = color.new(#2a78d6, 80)
         color rb = color.new(#d08a2e, 78)
+        color pb = color.new(chart.fg_color, 85)  // 紙上練習用灰色，和真錢的藍色、橘色分開
         f_cell(0, row, nm + (paper ? "（紙上）" : ""))
         f_cell(1, row, str.tostring(c, "#.##"))
         f_cell(2, row, (c > m ? "向上 +" : "向下 ") + str.tostring((c / m - 1) * 100, "#.#") + "%", c > m ? INK : DIM)
         f_cell(3, row, str.tostring(r, "0.0"))
-        f_cell(4, row, not b ? "等" : inSession ? "開盤已過" : best ? "下次開盤買 ★" : paper ? "符合（只練習）" : "符合，但只買 ★", b ? INK : DIM, best and not inSession ? gb : na)
-        string so = inSession ? "該在今天開盤賣：" : "下次開盤賣："
-        f_cell(5, row, e == 1 ? so + "創新高" : e == 2 ? so + "趨勢壞了" : "續抱", e > 0 ? INK : DIM, e > 0 ? rb : na)
-        f_cell(6, row, str.tostring(math.floor(i_cash * i_pct / 100 / c), "#") + " 股")
+        f_cell(4, row, not b ? "等" : inSession ? "開盤已過" : best ? (paper ? "練習買 ☆" : "下次開盤買 ★") : "符合，但只買 " + (paper ? "☆" : "★"), b ? INK : DIM, best and not inSession ? (paper ? pb : gb) : na)
+        string so = inSession ? "有的話盡快賣：" : paper ? "有的話練習賣：" : "有的話下次開盤賣："
+        f_cell(5, row, e == 1 ? so + "創新高" : e == 2 ? so + "趨勢壞了" : "續抱", e > 0 ? INK : DIM, e > 0 ? (paper ? pb : rb) : na)
+        int sh = int(math.floor(i_cash * i_pct / 100 / c))
+        string twin = nm == "SPY" ? "SPYM" : nm == "QQQ" ? "QQQM" : ""  // 同一個指數、股價較低的 ETF
+        f_cell(6, row, str.tostring(sh) + " 股" + (sh < 2 and twin != "" ? "，改買 " + twin : ""))
 f_low(bool b, float r) => b ? r : 1000.0
 
 // 盤中打開圖時，策略腳本只算到上一根收完的 K 棒，所以兩種狀態都要畫表格
 if (barstate.islastconfirmedhistory or barstate.isrealtime) and i_tab
     float minRsi = math.min(f_low(b1, r1), f_low(b2, r2), f_low(b3, r3))
+    float minPap = math.min(f_low(x4 and b4, r4), f_low(x5 and b5, r5), f_low(x6 and b6, r6))
     f_cell(0, 0, "標的", DIM)
     f_cell(1, 0, "收盤", DIM)
     f_cell(2, 0, "離 " + str.tostring(i_len) + " 日均線", DIM)
@@ -143,17 +148,17 @@ if (barstate.islastconfirmedhistory or barstate.isrealtime) and i_tab
     f_row(3, s3, c3, m3, r3, b3, e3, b3 and r3 == minRsi, false)
     int row = 4
     if x4
-        f_row(row, s4, c4, m4, r4, b4, e4, false, true)
+        f_row(row, s4, c4, m4, r4, b4, e4, b4 and r4 == minPap, true)
         row += 1
     if x5
-        f_row(row, s5, c5, m5, r5, b5, e5, false, true)
+        f_row(row, s5, c5, m5, r5, b5, e5, b5 and r5 == minPap, true)
         row += 1
     if x6
-        f_row(row, s6, c6, m6, r6, b6, e6, false, true)
+        f_row(row, s6, c6, m6, r6, b6, e6, b6 and r6 == minPap, true)
         row += 1
     string dayTxt = str.format_time(time, "yyyy-MM-dd", syminfo.timezone)
     table.cell(ft, 0, 0, inSession ? "美股交易中：這是前一個交易日 " + dayTxt + " 的訊號。漏掉買訊就算了，漏掉賣訊就盡快補賣。" : "訊號日 " + dayTxt + "（美國日期），只在下一個美股開盤有效。", text_color=inSession ? color.new(#b3423a, 0) : INK, text_size=TS, text_halign=text.align_left)
-    table.cell(ft, 0, 1, "一次只抱一檔；兩檔以上同時可買，選 ★。賣出當晚不買別檔。抱滿 " + str.tostring(i_max) + " 個交易日也要賣。", text_color=DIM, text_size=TS, text_halign=text.align_left)
+    table.cell(ft, 0, 1, "一次只抱一檔；兩檔以上同時可買，選 ★。賣出當晚不買別檔。抱滿 " + str.tostring(i_max) + " 個交易日也要賣。" + (x4 or x5 or x6 ? "標「紙上」的只做練習。" : ""), text_color=DIM, text_size=TS, text_halign=text.align_left)
 
 // ───── 提醒（TradingView 付費方案才能用；免費版請每天自己看表格） ─────
 f_msg(string sym, bool b, int e) =>
