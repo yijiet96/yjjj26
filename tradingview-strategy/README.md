@@ -122,6 +122,8 @@
 
 不確定就維持 2.2，這是比較保守的算法。手續費不影響買賣訊號，腳本可以不改。
 
+**順便問客服一件事：** moomoo 官網 2026 年的[開放國家名單](https://www.moomoo.com/us/learn/moomoo-available-countries)沒有台灣。我沒查到既有台灣客戶會受限的公告，所以不確定有沒有影響。放真錢之前，先問清楚帳戶能不能繼續用。
+
 ## 5. 每天怎麼做（約 5 分鐘）
 
 | 台灣時間 | 做什麼 |
@@ -284,7 +286,8 @@ A 風格這兩列只簡單跑過一次，沒有做跟這套一樣嚴格的檢查
 
 | 內容 | 來源 |
 |---|---|
-| ETF、指數、比特幣、以太幣、0050、台股日線 | Yahoo Finance，截至 2026-12-23，未含股息；匯率 33.05（2026-12-24） |
+| ETF、指數、比特幣、以太幣、0050、台股日線 | Yahoo Finance，截至 2026-12-23，未含股息；匯率 33.05（2026-12-24）。做完後才查到它的[條款](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html)禁止未經許可用程式自動抓資料，之後不再用它更新 |
+| 規則用到的六檔 ETF，另一個來源核對 | [Bigdata.com](https://bigdata.com) 日線：2025-09-19 到 2026-12-23 共 318 個交易日，買訊日期完全一樣（180 個） |
 | 美國個股（含下市） | [Hugging Face 公開 1 分鐘資料集](https://huggingface.co/datasets/mito0o852/OHLCV-1m)，合成日線並檢查過股票分割；到 2026-03 |
 | 小幣小時線、資金費率（含下市） | [Binance 公開資料](https://data.binance.vision/) |
 | RSI(2) 拉回買進的原始規則 | [StockCharts](https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/rsi-2) |
