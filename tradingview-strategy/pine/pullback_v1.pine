@@ -1,5 +1,5 @@
 //@version=6
-// 拉回買進、創新高賣出 v1.1：日線策略，不是投資建議。
+// 拉回買進、創新高賣出 v1.2：日線策略，不是投資建議。
 // 想法：大趨勢向上（收盤在 200 日均線之上）時，短線急跌兩三天常會彈回來。拉回時買，等股價重新創 10 日新高才賣。
 // 規則（只做多，一次只抱一檔）：
 //   買：收盤在 200 日均線之上，而且 RSI(2) 低於 10 → 隔天開盤買。同一天有兩檔以上符合，買 RSI 最低的那檔。
@@ -13,10 +13,13 @@
 // 看表格：手上沒有持股時只看「沒有持股」那欄；手上有某一檔時只看那一檔的「手上有這檔」那欄，出現賣訊就全部賣掉。
 //         藍色、橘色格子是真錢要做的事；灰色格子是紙上練習。真錢和練習分開看，各自一次只抱一檔。
 //         賣出的當晚不要買別檔，等下一次收盤再看表格。開盤後表格不會自己更新，要重新整理網頁。
+// 道氏和量價（v1.2 新增）：左下角的檢查表列出六檔的高低點、前低、量的方向、訊號日的量和 K 棒收的位置；圖上標出高低點、前低、前高和上升趨勢線。
+//         這些預設只供參考，不影響買賣：直接放進這套規則測過（52 檔 ETF、6,749 筆），沒有一項看得出加了會更好。
+//         想自己比較，到「輸入」的「買進前多看一個條件」打開，再看策略報告的筆數、勝率和淨利怎麼變。
 // 成本：預設每張單 2.2 美元（moomoo 美國公司、非美國居民、100 股以內的估算）加 3 跳滑價。新加坡公司有免佣金優惠時約 1.2 美元。換市場或券商，要到「屬性」改成實際費率。
 // 沒做的事：腳本不會看新聞、不會自動下單，也不知道您實際買了什麼。
 // 可靠度：測試前寫了五項標準，現在這個版本（每筆 50%）只過兩項，不要當成已經證明會賺的工具。細節在 README 第 8 節。
-strategy("拉回買進、創新高賣出 v1.1", shorttitle="拉回買 v1.1", overlay=true, initial_capital=3000, default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, commission_type=strategy.commission.cash_per_order, commission_value=2.2, slippage=3, margin_long=100, margin_short=50, calc_on_every_tick=false, process_orders_on_close=false, behind_chart=false, calc_bars_count=5000)
+strategy("拉回買進、創新高賣出 v1.2", shorttitle="拉回買 v1.2", overlay=true, max_labels_count=60, max_lines_count=10, initial_capital=3000, default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, commission_type=strategy.commission.cash_per_order, commission_value=2.2, slippage=3, margin_long=100, margin_short=50, calc_on_every_tick=false, process_orders_on_close=false, behind_chart=false, calc_bars_count=5000)
 
 // ───── 設定 ─────
 string G1 = "您的帳戶"
@@ -30,6 +33,14 @@ float i_brk = input.float(3, "賣：跌破均線幾 % 算趨勢壞了", minval=0
 int i_max = input.int(40, "賣：最多抱幾個交易日", minval=2, maxval=200, group=G2, display=display.none)
 string SHORT = "多空都做（做空沒通過測試，只供觀察）"
 string i_dir = input.string("只做多", "方向", options=["只做多", SHORT], group=G2, tooltip="做空是把規則整個反過來。52 檔基金的歷史測試：勝率 57%，但每筆平均賠 0.4%。", display=display.none)
+string G5 = "道氏和量價（預設只供參考）"
+bool i_dow = input.bool(true, "顯示道氏／量價檢查表", group=G5, tooltip="左下角的表格。高點、低點用「比前後各 5 天都高（低）」來認，所以要等 5 天才能確認。「平常」是前 20 天的平均量。免費版的美股報價來自 Cboe 一家交易所，成交量可能和 moomoo 看到的不同；訊號日的量如果六檔都特別小，可能是資料來源的關係，不要拿來判斷。", display=display.none)
+bool i_mark = input.bool(true, "圖上標出高低點、前低、前高和趨勢線", group=G5, tooltip="「高↑」是比前一個高點高，「高↓」是比前一個高點低；「低↑」「低↓」也一樣。兩條點線是最近的前高和前低。最近兩個低點墊高時，會多一條虛線的上升趨勢線。都要等 5 天才會標出來。", display=display.none)
+string NO = "不用（建議）"
+string N1 = "高低點要墊高"
+string N2 = "量要跟著趨勢走"
+string N3 = "高低點和量都要"
+string i_need = input.string(NO, "買進前多看一個條件", options=[NO, N1, N2, N3], group=G5, tooltip="沒有通過測試，預設不用。打開後，條件不符的買訊會跳過，回測和表格都會跟著變。高低點要墊高：最近的高點比前一個高點高，最近的低點也比前一個低點高。量要跟著趨勢走：最近 50 天，上漲日的總量大於下跌日的總量。", display=display.none)
 string G3 = "表格要看哪些標的"
 string GA = "大盤：SPY、QQQ、IWM（建議）"
 string GB = "醫療：XLV、IBB、XBI（目前只做紙上，先不要選）"
@@ -49,7 +60,7 @@ bool x6 = input.bool(true, "紙上練習 3", group=G3, inline="d")
 string s6 = input.symbol("AMEX:XBI", "", group=G3, inline="d", display=display.none)
 string G4 = "回測與顯示"
 int i_from = input.time(timestamp("2009-01-01T00:00:00"), "回測從哪一天開始", group=G4, display=display.none)
-bool i_tab = input.bool(true, "顯示表格", group=G4)
+bool i_tab = input.bool(true, "顯示表格（三個一起開關）", group=G4)
 string i_size = input.string("一般", "表格字體", options=["小", "一般", "大"], group=G4, display=display.none)
 
 if not timeframe.isdaily or timeframe.multiplier != 1
@@ -59,16 +70,60 @@ if syminfo.timezone != "America/New_York" or ST == "forex" or ST == "cfd" or ST 
     runtime.error("請把圖切到 SPY、QQQ 或 IWM 的日線再使用。這個腳本只看美股。")
 
 // ───── 規則 ─────
-// 回傳：收盤、均線、RSI、買訊、賣訊（0 續抱、1 創新高、2 趨勢壞了）
-f_rule() =>
+int SW = 5  // 高點、低點：比前後各 5 天都高（低）才算
+// 最近兩個已確認的高點和低點。回傳：最近的高點、再前一個高點、最近的低點、再前一個低點、兩個低點在第幾根 K 棒、今天有沒有剛確認一個高點、低點
+f_swing() =>
+    float hiW = ta.highest(high, SW)
+    float loW = ta.lowest(low, SW)
+    float hiB = hiW[SW + 1]
+    float loB = loW[SW + 1]
+    bool ph = high[SW] > hiW and high[SW] > hiB
+    bool pl = low[SW] < loW and low[SW] < loB
+    var float h1 = na
+    var float h2 = na
+    var float l1 = na
+    var float l2 = na
+    var int p1 = na
+    var int p2 = na
+    if ph
+        h2 := h1
+        h1 := high[SW]
+    if pl
+        l2 := l1
+        p2 := p1
+        l1 := low[SW]
+        p1 := bar_index - SW
+    [h1, h2, l1, l2, p1, p2, ph, pl]
+// 道氏和量價。回傳：結構（1 高低點都墊高、-1 都降低、0 方向不一、9 資料不足）、前低、50 天上漲日量除以下跌日量、當天的量是前 20 天平均的幾倍、收盤在當天高低之間的位置（0 最低、1 最高）
+f_dow(float h1, float h2, float l1, float l2) =>
+    float up = math.sum(close > close[1] ? volume : 0.0, 50)
+    float dn = math.sum(close < close[1] ? volume : 0.0, 50)
+    float av = ta.sma(volume, 20)
+    int st = na(h2) or na(l2) ? 9 : h1 > h2 and l1 > l2 ? 1 : h1 < h2 and l1 < l2 ? -1 : 0
+    float uv = dn > 0 ? up / dn : na
+    float vr = av[1] > 0 ? volume / av[1] : na
+    float cl = high > low ? (close - low) / (high - low) : na
+    [st, l1, uv, vr, cl]
+// 回傳：收盤、均線、RSI、買訊、賣訊（0 續抱、1 創新高、2 趨勢壞了），後面五個是道氏和量價
+f_rule(float h1, float h2, float l1, float l2) =>
     float ma = ta.sma(close, i_len)
     float rs = ta.rsi(close, 2)
     float hi = ta.highest(close, i_new)
-    bool buy = close > ma and rs < i_rsi
+    [st, lo, uv, vr, cl] = f_dow(h1, h2, l1, l2)
+    bool okH = i_need != N1 and i_need != N3 or st == 1
+    bool okV = i_need != N2 and i_need != N3 or uv > 1
+    bool buy = close > ma and rs < i_rsi and okH and okV
     int sell = close >= hi ? 1 : close < ma * (1 - i_brk / 100) ? 2 : 0
-    [close, ma, rs, buy, sell]
+    [close, ma, rs, buy, sell, st, lo, uv, vr, cl]
 
-[c0, ma0, rs0, buy0, sell0] = f_rule()
+// 表格用：同一套計算，套在別的標的上
+f_other() =>
+    [h1, h2, l1, l2, p1, p2, ph, pl] = f_swing()
+    [c, m, r, b, e, st, lo, uv, vr, cl] = f_rule(h1, h2, l1, l2)
+    [c, m, r, b, e, st, lo, uv, vr, cl]
+
+[gH1, gH2, gL1, gL2, gP1, gP2, newH, newL] = f_swing()
+[c0, ma0, rs0, buy0, sell0, st0, low0, uv0, vr0, cl0] = f_rule(gH1, gH2, gL1, gL2)
 float lo0 = ta.lowest(close, i_new)
 bool short0 = i_dir == SHORT and close < ma0 and rs0 > 100 - i_rsi
 int cover0 = close <= lo0 ? 1 : close > ma0 * (1 + i_brk / 100) ? 2 : 0
@@ -96,14 +151,33 @@ float hiPrev = ta.highest(close, i_new - 1)[1]
 plot(lng ? hiPrev : na, "收盤站上這條就準備賣", color=color.new(#2a78d6, 0), linewidth=1, style=plot.style_linebr)
 plot(lng ? ma0 * (1 - i_brk / 100) : na, "收盤跌破這條就認錯", color=color.new(#b3423a, 0), linewidth=1, style=plot.style_linebr)
 
+// 高低點、前低、前高、上升趨勢線（只畫圖，不影響買賣）
+var line lnLow = na
+var line lnHigh = na
+var line lnUp = na
+color CLEAR = color.new(chart.fg_color, 100)
+bool recent = i_mark and last_bar_index - bar_index < 400  // 只畫最近 400 天，省計算時間
+if recent and newH
+    label.new(bar_index - SW, gH1, na(gH2) ? "高" : gH1 > gH2 ? "高↑" : gH1 < gH2 ? "高↓" : "高＝", style=label.style_label_down, color=CLEAR, textcolor=DIM, size=size.small)
+    line.delete(lnHigh)
+    lnHigh := line.new(bar_index - SW, gH1, bar_index, gH1, extend=extend.right, color=color.new(chart.fg_color, 65), style=line.style_dotted)
+if recent and newL
+    label.new(bar_index - SW, gL1, na(gL2) ? "低" : gL1 > gL2 ? "低↑" : gL1 < gL2 ? "低↓" : "低＝", style=label.style_label_up, color=CLEAR, textcolor=DIM, size=size.small)
+    line.delete(lnLow)
+    lnLow := line.new(bar_index - SW, gL1, bar_index, gL1, extend=extend.right, color=color.new(chart.fg_color, 40), style=line.style_dotted)
+    line.delete(lnUp)
+    lnUp := na
+    if gL1 > gL2
+        lnUp := line.new(gP2, gL2, gP1, gL1, extend=extend.right, color=color.new(#5b6b7f, 35), style=line.style_dashed)
+
 // ───── 表格 ─────
 int NEED = i_len + 100  // 表格只看最後一天，不用算整段歷史（免費版有計算時間上限）；沒打勾的練習標的不會另外抓資料
-[c1, m1, r1, b1, e1] = request.security(s1, "D", f_rule(), ignore_invalid_symbol=true, calc_bars_count=NEED)
-[c2, m2, r2, b2, e2] = request.security(s2, "D", f_rule(), ignore_invalid_symbol=true, calc_bars_count=NEED)
-[c3, m3, r3, b3, e3] = request.security(s3, "D", f_rule(), ignore_invalid_symbol=true, calc_bars_count=NEED)
-[c4, m4, r4, b4, e4] = request.security(x4 ? s4 : s1, "D", f_rule(), ignore_invalid_symbol=true, calc_bars_count=NEED)
-[c5, m5, r5, b5, e5] = request.security(x5 ? s5 : s1, "D", f_rule(), ignore_invalid_symbol=true, calc_bars_count=NEED)
-[c6, m6, r6, b6, e6] = request.security(x6 ? s6 : s1, "D", f_rule(), ignore_invalid_symbol=true, calc_bars_count=NEED)
+[c1, m1, r1, b1, e1, st1, lo1, uv1, vr1, cl1] = request.security(s1, "D", f_other(), ignore_invalid_symbol=true, calc_bars_count=NEED)
+[c2, m2, r2, b2, e2, st2, lo2, uv2, vr2, cl2] = request.security(s2, "D", f_other(), ignore_invalid_symbol=true, calc_bars_count=NEED)
+[c3, m3, r3, b3, e3, st3, lo3, uv3, vr3, cl3] = request.security(s3, "D", f_other(), ignore_invalid_symbol=true, calc_bars_count=NEED)
+[c4, m4, r4, b4, e4, st4, lo4, uv4, vr4, cl4] = request.security(x4 ? s4 : s1, "D", f_other(), ignore_invalid_symbol=true, calc_bars_count=NEED)
+[c5, m5, r5, b5, e5, st5, lo5, uv5, vr5, cl5] = request.security(x5 ? s5 : s1, "D", f_other(), ignore_invalid_symbol=true, calc_bars_count=NEED)
+[c6, m6, r6, b6, e6, st6, lo6, uv6, vr6, cl6] = request.security(x6 ? s6 : s1, "D", f_other(), ignore_invalid_symbol=true, calc_bars_count=NEED)
 
 string TS = i_size == "小" ? size.small : i_size == "大" ? size.large : size.normal
 var table tb = table.new(position.top_right, 7, 7, border_width=1, border_color=color.new(chart.fg_color, 85), frame_width=1, frame_color=color.new(chart.fg_color, 70), bgcolor=chart.bg_color)
@@ -135,6 +209,19 @@ f_row(int row, string sym, float c, float m, float r, bool b, int e, bool best, 
         f_cell(6, row, sh < 2 and twin != "" ? "改買 " + twin + "，股數看紀錄表" : str.tostring(sh) + " 股", b ? INK : DIM)
 f_low(bool b, float r) => b ? r : 1000.0
 
+// 道氏／量價檢查表（左下角，只供參考）
+string TD = i_size == "小" ? size.tiny : i_size == "大" ? size.normal : size.small
+var table dw = table.new(position.bottom_left, 6, 7, border_width=1, border_color=color.new(chart.fg_color, 85), frame_width=1, frame_color=color.new(chart.fg_color, 70), bgcolor=chart.bg_color)
+f_dcell(int col, int row, string txt, color ink = na) =>
+    table.cell(dw, col, row, txt, text_color=na(ink) ? INK : ink, text_size=TD, text_halign=col == 0 ? text.align_left : text.align_center, bgcolor=chart.bg_color)
+f_drow(int row, string sym, bool paper, float c, int st, float lo, float uv, float vr, float cl) =>
+    f_dcell(0, row, syminfo.ticker(sym) + (paper ? "（紙上）" : ""))
+    f_dcell(1, row, st == 1 ? "都墊高" : st == -1 ? "都降低" : st == 0 ? "方向不一" : "資料不足", st == 1 ? INK : DIM)
+    f_dcell(2, row, na(c) or na(lo) ? "資料不足" : (c > lo ? "守住 " : "跌破 ") + str.tostring(lo, "#.##"), c > lo ? INK : DIM)
+    f_dcell(3, row, na(uv) ? "資料不足" : uv > 1 ? "上漲日較大" : "下跌日較大", uv > 1 ? INK : DIM)
+    f_dcell(4, row, na(vr) ? "資料不足" : "平常的 " + str.tostring(vr, "0.0") + " 倍")
+    f_dcell(5, row, na(cl) ? "資料不足" : cl <= 0.25 ? "收在最低附近" : cl >= 0.75 ? "收在最高附近" : "收在中間")
+
 // 盤中打開圖時，策略腳本只算到上一根收完的 K 棒，所以兩種狀態都要畫表格
 if (barstate.islastconfirmedhistory or barstate.isrealtime) and barstate.isconfirmed and i_tab
     float minRsi = math.min(f_low(b1, r1), f_low(b2, r2), f_low(b3, r3))
@@ -159,8 +246,28 @@ if (barstate.islastconfirmedhistory or barstate.isrealtime) and barstate.isconfi
     if x6
         f_row(row, s6, c6, m6, r6, b6, e6, b6 and r6 == minPap, true)
         row += 1
+    if i_dow
+        f_dcell(0, 0, i_need == NO ? "參考，不影響買賣" : "買進加看：" + i_need, DIM)
+        f_dcell(1, 0, "高低點", DIM)
+        f_dcell(2, 0, "最近的前低", DIM)
+        f_dcell(3, 0, "近 50 天的量", DIM)
+        f_dcell(4, 0, "訊號日的量", DIM)
+        f_dcell(5, 0, "訊號日 K 棒", DIM)
+        f_drow(1, s1, false, c1, st1, lo1, uv1, vr1, cl1)
+        f_drow(2, s2, false, c2, st2, lo2, uv2, vr2, cl2)
+        f_drow(3, s3, false, c3, st3, lo3, uv3, vr3, cl3)
+        int rw = 4
+        if x4
+            f_drow(rw, s4, true, c4, st4, lo4, uv4, vr4, cl4)
+            rw += 1
+        if x5
+            f_drow(rw, s5, true, c5, st5, lo5, uv5, vr5, cl5)
+            rw += 1
+        if x6
+            f_drow(rw, s6, true, c6, st6, lo6, uv6, vr6, cl6)
+            rw += 1
     string dayTxt = str.format_time(time, "yyyy-MM-dd", syminfo.timezone)
-    table.cell(ft, 0, 0, inSession ? "美股交易中：這是前一個交易日 " + dayTxt + " 的訊號。漏掉買訊就算了，漏掉賣訊就盡快補賣。" : "訊號日 " + dayTxt + "（美國日期），只在下一個美股開盤有效。開盤後表格不會自己更新，要重新整理網頁。", text_color=inSession ? color.new(#b3423a, 0) : INK, text_size=TS, text_halign=text.align_left)
+    table.cell(ft, 0, 0, inSession ? "美股交易中：這是前一個交易日 " + dayTxt + " 的訊號。\n漏掉買訊就算了，漏掉賣訊就盡快補賣。" : "訊號日 " + dayTxt + "（美國日期），只在下一個美股開盤有效。\n開盤後表格不會自己更新，要重新整理網頁。", text_color=inSession ? color.new(#b3423a, 0) : INK, text_size=TS, text_halign=text.align_left)
     table.cell(ft, 0, 1, "真錢和練習各自一次只抱一檔；兩檔以上同時可買，選 ★（練習選 ☆）。\n賣出當晚不買別檔。抱滿 " + str.tostring(i_max) + " 個交易日也要賣。" + (x4 or x5 or x6 ? "標「紙上」的只做練習。" : ""), text_color=DIM, text_size=TS, text_halign=text.align_left)
 
 // ───── 提醒（TradingView 付費方案才能用；免費版請每天自己看表格） ─────
