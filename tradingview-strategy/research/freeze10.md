@@ -61,3 +61,10 @@ Whatever comes out, the TradingView script will show swing structure, the last s
 ## Predictions
 D1, D4, T1, V3 about 0 to slightly positive; D3 slightly positive; D2 and T2 about 0 or slightly negative (deep dips bounce more); V1 slightly negative and V2 slightly positive (heavy selling tends to be reversed); K1, K2, K3 negative (a close near the low bounces more); C1 about 0; C2 negative. N1 earns less in total. X1 lowers both the win rate and the mean. X2 and S1 win less than 50% of the time and win bigger.
 There are thousands of trades but only several hundred different weeks, so differences below roughly 0.4 to 0.5 points per trade cannot be told from luck. "Not passed" will mean "no visible help", not "proven useless".
+
+## Addition: a complete textbook set-up (written 2026-12-29 02:07 UTC)
+Written after the results of the conditions, N1, X1, X2 and S1 were known, and before this one was run. Reason: S1 buys breakouts. The owner may just as well think of the other textbook way, buying the reaction inside a Dow uptrend when a candle turns, with a stop under the low and the old high as the target. It does not use RSI or the 200-day average at all.
+- S2, buy at the next open when at the close of day t all of these hold: D1; D2; the close of the day before t was the lowest close of the 5 days ending there (price came down into yesterday); day t is an up candle (close above open) that closes above the high of the day before, or a hammer (K2); volume of t is above the volume of the day before; the close is below the newest known swing high.
+- Sell at the next open after a close at or above that swing high (the target, fixed at purchase), after a close below the lowest low of the 5 days ending with t (the stop, fixed at purchase), or after 40 trading days.
+- Same data, costs and periods as above. Shown for pool E, the index trio and the account next to the rule in use. Information only, like S1.
+- Prediction: 45% to 55% wins, about +0.1% to +0.3% per trade on pool E, clearly less than the rule in use.
