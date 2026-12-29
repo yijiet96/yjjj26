@@ -70,7 +70,8 @@ Written after the results of the conditions, N1, X1, X2 and S1 were known, and b
 - Prediction: 45% to 55% wins, about +0.1% to +0.3% per trade on pool E, clearly less than the rule in use.
 
 
-## Result (written 2026-12-29 06:33 UTC)
+
+## Result (written 2026-12-29 06:33 UTC; the remarks on the index trio per day held and on the lowest quarter of the range added after the last check, 06:41 UTC)
 None of the 14 conditions passed, and none reached "worth watching". No change to the rule replaced the current version. The buy and sell rules stay as they are.
 
 Difference per trade in percentage points, with minus without the condition. Pool E has 6,749 trades in 1,005 weeks (70.6% wins, +0.66%), pool S 17,916 trades (66.2%, +0.47%), the index trio 487 trades.
@@ -118,6 +119,6 @@ Difference per trade in percentage points, with minus without the condition. Poo
 - Signals that close in the lowest twentieth of their range earned +1.15% against +0.54% (pool E). Not since 2023 (+0.67% against +0.82%) and not clearly in the index trio (+0.85% against +0.73%). The label on the chart uses the lowest quarter instead: +0.81% against +0.45% in pool E, +0.94% against +0.48% in the index trio, +0.76% against +0.83% in pool E since 2023.
 - Higher highs and higher lows instead of the 200-day average as the only trend filter, no sale at 3% below the average in either: 70.0% wins and +0.70% (5 bars), 69.4% and +0.63% (10 bars), 69.8% and +0.65% (20 bars), against 71.7% and +0.76%.
 - No trend part at all (no entry filter, no sale at 3% below the average): index account +4.41% a year, largest fall 19.7%. The trend part makes the account fall less, it does not make it earn more.
-- S1 with slower swings, index account at 50%: 20 days each side 28 trades, 61% wins, +3.00% a year, fall 22%; weekly bars with 2 weeks each side 41 trades, 49%, +3.09%, 20%; with 3 weeks 27 trades, 56%, +2.95%, 17%. Held 103 to 156 trading days on average. On all 52 funds the same three win only 43% to 46% and earn 1.6 to 2.3 hundredths of a percent per day held, no more than an average day (2.2 to 2.4), so what they earn is mostly the rise of the market itself.
+- S1 with slower swings, index account at 50%: 20 days each side 28 trades, 61% wins, +3.00% a year, fall 22%; weekly bars with 2 weeks each side 41 trades, 49%, +3.09%, 20%; with 3 weeks 27 trades, 56%, +2.95%, 17%. Held 103 to 156 trading days on average. On all 52 funds the same three win only 43% to 46% and earn 1.6 to 2.3 hundredths of a percent per day held, no more than an average day (2.2 to 2.4), so what they earn is mostly the rise of the market itself. The index trio alone earns 3.3 to 3.7 against 2.7 to 2.8 for an average day over the whole history, but from 2002 on, the years of the account, it is 3.4 to 3.8 against 3.4. The separate check puts the gap well inside chance (95% intervals from about -1.8 to +3.8).
 - S2 with swings of 2, 3, 4, 6, 7, 8, 9 or 10 bars instead of 5: 45% to 58% wins and -0.87% to +0.23% a year. 5 bars, fixed beforehand, is the worst width.
 - Smallest difference pool E can show in 8 of 10 cases: about 0.4 points for D1, D4, C1, T2, V1 and V3, 0.6 to 0.7 for D2, K1, K2, K3, T1 and V2, 1.1 for D3. "Not passed" means no visible help as an extra filter on this rule, not that Dow theory or volume is useless.
