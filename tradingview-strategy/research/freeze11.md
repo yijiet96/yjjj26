@@ -51,3 +51,18 @@ A version that passes does not go live by itself. The owner decides, and a new v
 ## Prediction
 
 P1 +1 to +2 points over bills, so it fails mark 1. P2 about +4 with a fall of 17%. P3 about +3, P4 about +7 with a fall above 30%. P5 the highest return of the unleveraged dip versions and a fall of 35% or more. P7 +4 to +5 with a fall around 30%. P8 and P9 +4 and +8, failing mark 4. P10 and P11 the most money and falls above 50%. Mark 5 holds for P2 at best narrowly.
+
+## Addendum (written 2026-12-29 06:59 UTC, after P1 to P11 were seen, before the lines below were run)
+
+Seen so far: P2, P3, P4 and P7 pass all five marks, P5 and P6 fail badly (falls of 57% to 62%). A longer check that was not planned above, the dip rule on the S&P 500 index alone since 1951 (filled at the next close, no dividends), is much weaker: it lost to bills by about 3 points a year from 1951 to 1969 and gained only 1.3 points over the whole period, while the index itself gained 4.0 before dividends. So a larger position in the dip rule alone is not a safe answer.
+
+Idea that came from these results, and therefore not a clean prediction: keep a core invested as long as the main trend is up, and use the dip rule only for the second half of the money.
+
+| | What |
+|---|---|
+| P12 | Core: 50% of the account in SPY while its close is above the 200-day average (next open, buy and sell). Dips: the live rule with the other 50% |
+| P13 | The same with QQQ as the core |
+
+Same terms and marks as above; the core is set back to 50% only when it is bought. Win rate: dip trades and core trades are shown separately, mark 4 is judged on all trades together. P12 is also run on the S&P 500 index since 1951, next to P2, P7, P8 and the index held, with the same marks by era (1951-69, 1970-89, 1990-2001, 2002-26).
+
+Prediction: P12 +4.5 to +5 points over bills with a fall of about 15% to 18%; P13 +6 with about the same fall. Mark 4 will be close, about 60% to 65% of all trades. On the long history P12 beats bills in three of four eras.
