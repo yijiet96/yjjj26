@@ -170,6 +170,8 @@ Two readers checked the guide: one recalculated every number, one read it as a f
 | Month-end positions sold later than the 4th trading day, because a pullback signal joined | 32 of 187 (17%), median delay 7 calendar days, longest 48 |
 | Longest time from a sale to the next purchase / from purchase to purchase | 30 / 72 calendar days |
 | Deepest fall if bought and sold at the close instead of the open | 50%: 20%, 95%: 34% |
+| Where the average gain per trade comes from | +0.69% before the fixed fee. Holding the same fund for the same number of days from an average day gives +0.37%, so the timing adds +0.33% [-0.00, +0.64]. The fee takes 0.29% at 50% of the account per trade and 0.15% at 95%. Timing after the fee: +0.03% [-0.29, +0.34] at 50%, +0.17% [-0.16, +0.48] at 95% |
+| Losing trades in a row | longest 5 (twice); three or more in a row 9 times in 25 years |
 | If the gross gain per trade is only half of the 25-year average | 50%: about +0.1% a year, 95%: about +1.7% |
 | Pullback signals against holding the same number of days from any other day above the 200-day average, before fees | 2002-2026: +0.43% per trade [+0.03, +0.81]; since 2015: +0.33% [-0.31, +0.93]. The first reader got +0.39% [-0.03, +0.78] and +0.33% [-0.33, +0.91] with separate code |
 

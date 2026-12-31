@@ -16,7 +16,7 @@ indicator("大盤短線 v2：拉回＋月底", shorttitle="大盤短線 v2", ove
 
 // ───── 設定 ─────
 string G1 = "您的帳戶"
-float i_cash = input.float(3000, "帳戶金額（美元）", minval=100, step=100, group=G1, tooltip="用來算股數，以及手續費佔帳戶多少。10 萬台幣大約 3,000 美元，請改成您帳戶的實際金額。", display=display.none)
+float i_cash = input.float(3000, "帳戶金額（美元）", minval=100, step=100, group=G1, tooltip="用來算股數，以及手續費佔帳戶多少。10 萬台幣大約 3,000 美元，請改成您要投入這套做法的金額，不含原有的股票。", display=display.none)
 float i_pct = input.float(50, "每筆用帳戶的幾 %", minval=5, maxval=95, step=5, group=G1, tooltip="面板的股數和過去成績都用這個比例。最多 95%：開盤如果跳高，才不會買不起算好的股數。", display=display.none)
 float i_fee = input.float(2.2, "每張單手續費（美元）", minval=0, step=0.1, group=G1, tooltip="買和賣各算一次。2.2 美元是 moomoo 美國公司、非美國居民、100 股以內的估算。改成您實際的費用，過去成績會跟著變。", display=display.none)
 string G2 = "買點（建議兩種都開）"
