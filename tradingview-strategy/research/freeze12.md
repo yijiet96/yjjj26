@@ -157,3 +157,20 @@ No peer-reviewed test of the month-end effect in the US index with data after 20
 ### Prediction, checked
 
 Right: B (62% wins, +0.47%), wins of the combination (69%, slightly above the range), yearly gain, deepest fall, winning years. Wrong: purchases a year (13.8, not 17-22), and the mark that failed (6, not 7).
+
+### Added on 2026-12-31: numbers used in the one-page guide
+
+Two readers checked the guide: one recalculated every number, one read it as a first-time user. The numbers below were not in this file yet. All are for A + B on the trio, 2002-01-02 to 2026-12-23, US$3,000, unless another period is given.
+
+| Statement in the guide | Number |
+|---|---|
+| Marks 4-8 at 50% of the account per trade (the size in use) | 4 and 5 met; 6 missed (13.8 purchases a year instead of 15), 7 missed (costs 46% of gross instead of at most 33%), 8 missed (17 years above zero instead of 19; worst year -8.5% and fall 12% are inside the limits) |
+| Last five years (2022-2026) | 50%: +1.05% a year, 62 trades, 58% wins; 95%: +3.4%, 61% wins |
+| How often a month-end date leads to a purchase | 187 of 299 dates (63%); the rest is skipped because a fund is already held |
+| Month-end positions sold later than the 4th trading day, because a pullback signal joined | 32 of 187 (17%), median delay 7 calendar days, longest 48 |
+| Longest time from a sale to the next purchase / from purchase to purchase | 30 / 72 calendar days |
+| Deepest fall if bought and sold at the close instead of the open | 50%: 20%, 95%: 34% |
+| If the gross gain per trade is only half of the 25-year average | 50%: about +0.1% a year, 95%: about +1.7% |
+| Pullback signals against holding the same number of days from any other day above the 200-day average, before fees | 2002-2026: +0.43% per trade [+0.03, +0.81]; since 2015: +0.33% [-0.31, +0.93]. The first reader got +0.39% [-0.03, +0.78] and +0.33% [-0.33, +0.91] with separate code |
+
+Wording that was corrected: "the next certain purchase" became "the next scheduled purchase"; the panel no longer calls the month-end sale date fixed; the panel's "position of the rule" is now worded so that it cannot be read as the user's own account.

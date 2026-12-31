@@ -8,7 +8,7 @@
 //   賣出的那個晚上不買別檔。唯一例外：手上的 QQQ 或 IWM 剛好在月底買點那次開盤要賣 → 同一個開盤先賣掉、再買 SPY。還沒到要賣就續抱，那個月的月底買點跳過。
 // 用法：把圖切到 SPY、QQQ 或 IWM 的「日線」，三張圖的面板都一樣。美股開盤前約 1 小時看一次（夏令時間是台灣 20:30，冬令時間是 21:30）：
 //       先重新整理網頁，再看面板第一行，照著做。清晨剛收盤時價格可能還會修正，不要以那時的面板為準。
-// 面板說的「規則手上」是照規則應該有的持股。您漏掉買進就算了，等下一次；漏掉賣出就盡快補賣。
+// 面板說的「照規則應持有」是照規則該有的股票，不是您帳戶裡的。您漏掉買進就算了，等下一次；漏掉賣出就盡快補賣。
 // 規則的數字寫死在程式裡，不給調：去調數字配合過去的走勢，是短線指標最常失效的原因。
 // 道氏的高低點、前低、前高和成交量都有顯示，但不影響買賣：之前加進買點測過，沒有一項看得出加了會更好。
 // 沒做的事：不看新聞、不會自動下單、不知道您實際買了什麼、不知道臨時休市（颱風、國喪）。
@@ -26,10 +26,10 @@ string G3 = "顯示"
 bool i_grid = input.bool(true, "顯示三檔的表格（右下）", group=G3, tooltip="「下個收盤這樣就買」：下一個交易日的收盤價如果低於這個數字，就會出現拉回買點。「高低點」和「量」是道氏和成交量的參考，不影響買賣。", display=display.none)
 bool i_past = input.bool(true, "顯示過去成績（左下）", group=G3, tooltip="面板自己照規則走一遍算出來的，三檔一起算。沒有算股息。TradingView 的策略測試器一次只能看一檔，所以不用它。", display=display.none)
 string i_size = input.string("一般", "字體", options=["小", "一般", "大"], group=G3, display=display.none)
-bool i_trd = input.bool(true, "圖上標出買進和賣出", group=G3, tooltip="只標這張圖的這一檔。規則買的是別檔時，要切到那一檔的圖才看得到。藍色底是規則手上有這檔的期間。", display=display.none)
+bool i_trd = input.bool(true, "圖上標出買進和賣出", group=G3, tooltip="只標這張圖的這一檔。規則買的是別檔時，要切到那一檔的圖才看得到。藍色底是照規則持有這檔的期間。", display=display.none)
 bool i_dow = input.bool(true, "圖上標出高低點、前低、前高（道氏，只供參考）", group=G3, tooltip="「高↑」是比前一個高點高，「高↓」是比前一個高點低；「低↑」「低↓」也一樣。高低點用「比前後各 5 天都高（低）」來認，所以要等 5 天才會標出來。兩條點線是最近的前高和前低；最近兩個低點墊高時，會多一條虛線的上升趨勢線。", display=display.none)
 int i_from = input.time(timestamp("2022-01-01"), "過去成績從哪一天開始算", group=G3, display=display.none)
-int i_days = input.int(1700, "用最近幾個交易日的資料", minval=450, maxval=20000, step=50, group=G3, tooltip="1,700 天夠從 2022 年算起，估計 TradingView 免費方案也跑得動。圖上如果出現紅色的「Calculation takes too long to execute」，把這裡和「Calculation」那一組的「Calculated bars」（介面可能翻成中文）都改成 900。付費方案想看更久：兩個都改成 5000，上面的日期改成 2009 年。", display=display.none)
+int i_days = input.int(1700, "用最近幾個交易日的資料", minval=450, maxval=20000, step=50, group=G3, tooltip="1,700 天夠從 2022 年算起，估計 TradingView 免費方案也跑得動。圖上如果出現紅色的「Calculation takes too long to execute」，把這裡和「Calculation」那一組的「Calculated bars」（介面可能翻成中文）都改成 900，過去成績就會變成從 2024 年算起。付費方案想看更久：兩個都改成 5000，上面的日期改成 2009 年。", display=display.none)
 
 if not timeframe.isdaily or timeframe.multiplier != 1
     runtime.error("請把圖切到日線（1D）再使用。")
@@ -194,7 +194,7 @@ var int nd = 9  // 這個月的第幾個交易日。資料的第一個月可能�
 nd := newM and bar_index > 0 ? 1 : nd + 1
 bool sB = i_B and today == sd  // 下一個交易日就是月底買進日
 
-var int pos = 0          // 規則手上：0 沒有、1 SPY、2 QQQ、3 IWM
+var int pos = 0          // 照規則應持有：0 沒有、1 SPY、2 QQQ、3 IWM
 var bool onA = false     // 拉回單還沒結束
 var bool onB = false     // 月底單還沒結束
 var int nA = 0
@@ -323,9 +323,9 @@ bool mine = ME > 0 and pos == ME
 plot(myMa, "200 日均線", color=GREY, linewidth=2)
 plot(mine and onA ? f_pick(ME, h1, h2, h3) : na, "拉回單：下個收盤到這裡以上就賣", color=BLUE, linewidth=1, style=plot.style_linebr)
 plot(mine and onA ? f_pick(ME, k1, k2, k3) : na, "拉回單：下個收盤低於這裡就認錯賣出", color=RUST, linewidth=1, style=plot.style_linebr)
-bgcolor(i_trd and mine ? #2a78d614 : na, title="規則手上有這檔")
+bgcolor(i_trd and mine ? #2a78d614 : na, title="照規則持有這檔")
 plot(eqv, "照規則做的帳戶（起始 1）", display=display.data_window)
-plot(pos, "規則手上（0 沒有、1 SPY、2 QQQ、3 IWM）", display=display.data_window)
+plot(pos, "照規則應持有（0 沒有、1 SPY、2 QQQ、3 IWM）", display=display.data_window)
 bool tagS = i_trd and didSell and soldPos == ME
 bool tagB = i_trd and didBuy and mine
 if done
@@ -384,12 +384,12 @@ f_shares(int i, float c, float tw) =>
     int a = int(math.floor(money / c))
     string alt = i == 1 ? "SPYM" : i == 2 ? "QQQM" : ""
     string other = alt != "" and not na(tw) ? alt + " " + str.tostring(math.floor(money / tw)) + " 股" : ""
-    a < 1 ? (other == "" ? f_name(i) + "，但金額不夠買 1 股" : other) : f_name(i) + " " + str.tostring(a) + " 股" + (other == "" ? "" : "，或 " + other)
+    a < 1 ? (other == "" ? f_name(i) + "，但金額不夠買 1 股" : other) : f_name(i) + " " + str.tostring(a) + " 股" + (other == "" ? "" : "，或改買 " + other)
 // 手上這一筆什麼時候賣
 f_exit(float up, float dn) =>
     string a = "收盤到 " + str.tostring(up, "0.00") + " 以上（創新高），\n或低於 " + str.tostring(dn, "0.00") + "（趨勢壞了），下一個開盤就賣"
     string b = f_md(dayofmonth > 14 ? f_sellDay(today) : f_step(f_noon(year, month, 1) - DAY, FIRST + 1, 1)) + "開盤賣"
-    onA and onB ? "什麼時候賣：兩種買點都結束才賣。\n拉回單：" + a + "。\n月底單：" + b : onA ? "什麼時候賣：" + a + "。\n最多再抱 " + str.tostring(MAXA - nA) + " 個交易日" : "什麼時候賣：" + b + "。日期固定，不看漲跌，也不設停損"
+    onA and onB ? "什麼時候賣：兩種買點都結束才賣。\n拉回單：" + a + "。\n月底單：" + b : onA ? "什麼時候賣：" + a + "。\n最多再抱 " + str.tostring(MAXA - nA) + " 個交易日" : "什麼時候賣：" + b + "，不看漲跌、不設停損。\n中途又出現拉回買點的話，會延後"
 
 string act = ""
 string note = ""
@@ -454,8 +454,8 @@ if barstate.islast
         note := "等哪個先來：下一個月底買點，\n或三檔之一跌到右下表格的價位（拉回買點）"
     f_line(tb, 0, act, INK, TB, hue)
     f_line(tb, 1, note, INK, TS, hue)
-    f_line(tb, 2, pos == 0 ? "規則手上：沒有" + (live ? "" : "。您手上如果還有，下次開盤賣掉") : "規則手上：" + f_name(pos) + "，" + f_md(dIn) + "開盤買（" + kind + "），到現在 " + f_pc(f_pick(pos, c1, c2, c3) / px - 1), INK, TS, chart.bg_color)
-    f_line(tb, 3, i_B ? "下一個月底買點：" + f_md(nb) + f_tw(nb) + " 買 SPY，" + f_md(f_sellDay(nb)) + "賣" + (pos > 1 and not oSell ? "（那時手上還有 " + f_name(pos) + " 就跳過）" : "") : "月底買點：已關閉", INK, TS, chart.bg_color)
+    f_line(tb, 2, pos == 0 ? "照規則應持有：沒有" + (live ? "" : "。上一筆還沒賣的話，下次開盤賣掉") : "照規則應持有：" + f_name(pos) + "，" + f_md(dIn) + "開盤買（" + kind + "），到現在 " + f_pc(f_pick(pos, c1, c2, c3) / px - 1), INK, TS, chart.bg_color)
+    f_line(tb, 3, i_B ? "下一個月底買點：" + f_md(nb) + f_tw(nb) + " 買 SPY，" + f_md(f_sellDay(nb)) + "賣（空手才買）" : "月底買點：已關閉", INK, TS, chart.bg_color)
     f_line(tb, 4, (live ? "表格是前一個交易日的收盤" : "數字到 " + f_md(today) + "收盤（美國日期）") + "。時間都是台灣時間。\n開盤前先重新整理網頁再看", DIM, TS, chart.bg_color)
     if i_grid
         f_cell(0, 0, "標的", DIM)
