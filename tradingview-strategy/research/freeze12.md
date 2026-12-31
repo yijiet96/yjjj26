@@ -65,3 +65,95 @@ If several versions pass, the one-fund versions come before the trio (one chart,
 ## Prediction
 
 B: 58-62% wins, +0.3% to +0.5% per trade before the fee, weaker since 2015, one weak period. C: 60-66% wins, +0.4% to +0.8%, with single losses above 10% in 2002 and 2008. Combination: 17-22 purchases a year, 65-68% wins, 5-7% a year at 95%, a fall of 20-28%, 18-20 winning years. Mark 7 is the one most likely to fail.
+
+## Result (added 2026-12-31, after the plan above was committed)
+
+### Setups on their own
+
+2002-2026, every signal, after slippage, before the fixed fee. Brackets: 95% interval, whole months redrawn.
+
+| | Trio: trades, wins, average | 12 related funds: trades, wins, average | Better than other days in the same trend state (trio / related) | Marks 1-3 |
+|---|---|---|---|---|
+| A pullback (in use) | 467, 76%, +0.80% [+0.40, +1.18] | 1,560, 71%, +0.71% [+0.32, +1.07] | +0.40 [-0.01, +0.81] | not judged again |
+| B month end | 897, 62%, +0.47% [+0.12, +0.81]; all five periods above 0 | 3,515, 59%, +0.55% [+0.18, +0.91] | +0.17 [-0.17, +0.51] / +0.32 | **passed** |
+| C fear rebound | 216, 67%, +0.81% [+0.20, +1.40]; all five periods above 0 | 1,144, 63%, +0.36% [-0.17, +0.89] | - | **missed mark 2, left out** |
+
+### Whole account, US$3,000, after all costs
+
+| 95% of the account per trade | Trades (a year) | Wins | Average trade | Costs / gross | A year | Deepest fall | Years above 0 | Worst year | Longest wait | Marks 4-8 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Trio, A only (in use) | 228 (9.1) | 76% | +0.66% [+0.25, +1.07] | 23% | +5.6% | 18% | 19 of 25 | -10% (2008) | 271 days | 6 missed |
+| **Trio, A + B** | 344 (13.8) | 69% | +0.54% [+0.22, +0.84] | 27% | +6.8% | 21% | 19 of 25 | -15% (2002) | 21 days | **6 missed** |
+| SPY, A + B | 320 (12.8) | 68% | +0.45% [+0.17, +0.73] | 30% | +5.4% | 19% | 20 | -17% (2002) | 17 days | 6, 8 missed |
+| QQQ, A + B | 316 (12.6) | 67% | +0.49% | 29% | +5.4% | 38% | 18 | -35% (2002) | 17 days | 6, 8 missed |
+| IWM, A + B | 306 (12.3) | 63% | +0.53% | 27% | +5.8% | 31% | 18 | -16% | 16 days | 6, 8 missed |
+
+"Longest wait" = trading days in a row without a position.
+
+**By the letter of this plan, A + B is "not better than the rule in use".** Mark 6 asks for 15 purchases a year; there are 13.8. The other half of the mark (never more than 65 trading days without a position) is met easily: 21.
+
+**It is offered to the owner anyway, as a judgement made after seeing the result.** The reason: what was missing was regular work for a short-term trader. The longest wait falls from 13 months to one month, there is at least one fixed date every month, and the quality per unit of risk stays about the same. The owner is told that it missed the plan's own mark.
+
+### Trade size and fee
+
+| A + B on the trio | US$2.2 per order (moomoo) | 0.08% of the order (cheapest Taiwan sub-brokerage found) | No commission |
+|---|---|---|---|
+| 50% per trade | +2.7% a year, 65% wins, fall 12%, costs 46% of gross | +3.7%, 69%, 12%, 27% | +4.8%, 72%, 11%, 5% |
+| 95% per trade | +6.8%, 69%, 21%, 27% | +6.7%, 69%, 21%, 27% | +9.0%, 72%, 20%, 5% |
+
+The fee matters more than any fine-tuning of the rule. The fee is charged as a share of a US$3,000 account; if the account grows the share gets smaller.
+
+### Independent checks
+
+**Recomputed from the text only**, without seeing the code: 344 trades, 69.19% wins, +0.536% per trade, +6.82% a year, deepest fall 21.23%, 19 years above zero - the same as here. The text had one unclear sentence: on a month-end evening with QQQ or IWM still held and not due for sale, the position is kept and the month-end purchase is skipped. Reading it the other way (always switch to SPY) gives 415 trades, +6.4% a year, fall 20%.
+
+**Attacked by a second reviewer** (own code, same 344 trades, no use of later prices in 60 of 60 cut tests). The calculation holds. What had to be corrected in the interpretation:
+
+1. A + B is not proven to earn more than A: +1.2 points a year, 95% interval -1.7 to +4.3. Scaled to the same daily swings both earn the same. B adds activity, not quality.
+2. The month-end date itself is weak since 2015: SPY earns +0.13% more than in a random 7-day hold [-0.28, +0.51]; since one-day settlement (2024-05-28) -0.15% [-1.08, +0.65] in only 31 months.
+3. The date is in a good neighbourhood, not a unique best: a random day of the month does as well in about 1 of 13 draws, and starting one or two days earlier was as good. It is not moved because of that.
+4. The deepest fall depends on being filled at the open: 29% when buying at the close, 34% when buying and selling at the close. Plan for 25-35%.
+5. The marks for steadiness are met without any margin: 19 good years were needed; 2025 (+0.2%) and 2018 (+0.5%) are among them. With 5 bp slippage per side there are 17.
+6. The trio is the best of four versions, which flatters it by about 0.8 points a year. About half of the result is the general rise of the market.
+7. Cautious estimate for the next years at 95% per trade: **4 to 4.5% a year after the fee**, about US$120-135 on US$3,000.
+
+Holding SPY over the same years: about 9.1% a year (dividends after 30% tax) with a fall of 56%.
+
+### Sensitivity (one setting changed at a time, 95% per trade)
+
+| Changed | A year | Deepest fall |
+|---|---|---|
+| Month-end purchase 2 days later to 2 days earlier | +5.6% to +7.4% | 21% to 30% |
+| Month-end sale after day 1, 2, 4, 5 | +6.6% to +7.1% | 17% to 31% |
+| RSI(2) below 5, 7.5, 12.5, 15 | +5.4% to +6.2% | 20% to 22% |
+| Trend average of 100, 150, 250 days | +6.1% to +6.8% | 23% to 30% |
+| Sale at the highest close of 5, 7, 15, 20 days | +6.2% to +6.7% | 19% to 24% |
+| Every purchase one day late | +5.8% | 30% |
+| Slippage 5 bp, 10 bp per side | +6.0%, +4.6% | 22%, 22% |
+| Stop at 3 ATR | +6.3% | 21% |
+
+No setting turns the result negative, none is clearly better. Nothing was changed.
+
+### For information
+
+- **S&P 500 index since 1951** (next-close fills, no dividends, same fee): A + B earned +4.5%, +4.4%, +10.1% and +3.8% a year in 1951-69, 1970-89, 1990-2001 and 2002-26. A alone lost 1.9% a year in 1951-69. The deepest fall of A + B was 36%.
+- **Classic window** (last trading day to day 3): +0.13% per trade [-0.15, +0.41]. It has faded, as published.
+- **Taiwan 0050** after tax and fees: B 204 trades, 53% wins, +0.14% [-0.28, +0.55]. Not usable.
+- **Bitcoin, Ether**: month-end window +2.3% and +2.6% per trade over the whole sample, but -0.5% and -1.1% in 2023-26. Not usable.
+- **Long-term Treasuries**, last five trading days of the month, built from official yields: +0.44% on average since 1990, +0.29% since 2023, before costs. Real, but too small for this account.
+
+### Published evidence, read again
+
+| | Says |
+|---|---|
+| [Etula, Rinne, Suominen, Vaittinen 2020](https://doi.org/10.1093/rfs/hhz054), data to 2013 | For. Stocks are sold before the month end to raise cash and recover from three days before to three days after the last trading day |
+| [QuantSeeker 2025](https://www.quantseeker.com/p/turn-of-the-month-strategies-do-they) | Mixed. The wide window is still significant over the whole sample, but it "has declined substantially over the past decade" |
+| [Nathan, Suominen, Tasa 2026](https://danielrnathan.com/assets/pdf/The_Intramonth_Momentum_Cycle.pdf), working paper | For past-loser stocks the selling now ends about one day later since one-day settlement. Nothing about the index |
+| [ChartingLens 2026](https://chartinglens.com/blog/mean-reversion-trading-strategy) | For A: RSI(2) below 10 above the 200-day average on the S&P 500, 312 trades since 1990, 75% wins, +0.53% before costs; the 2010s only +0.17% |
+| [Backtrex 2026](https://backtrex.com/en/backtests/connors-rsi-2-sp-500) | Against the size of A's edge: a stricter, long and short version made 1.7% a year in ten years |
+
+No peer-reviewed test of the month-end effect in the US index with data after 2015 was found.
+
+### Prediction, checked
+
+Right: B (62% wins, +0.47%), wins of the combination (69%, slightly above the range), yearly gain, deepest fall, winning years. Wrong: purchases a year (13.8, not 17-22), and the mark that failed (6, not 7).
