@@ -29,7 +29,7 @@ string i_size = input.string("一般", "字體", options=["小", "一般", "大"
 bool i_trd = input.bool(true, "圖上標出買進和賣出", group=G3, tooltip="只標這張圖的這一檔。規則買的是別檔時，要切到那一檔的圖才看得到。藍色底是規則手上有這檔的期間。", display=display.none)
 bool i_dow = input.bool(true, "圖上標出高低點、前低、前高（道氏，只供參考）", group=G3, tooltip="「高↑」是比前一個高點高，「高↓」是比前一個高點低；「低↑」「低↓」也一樣。高低點用「比前後各 5 天都高（低）」來認，所以要等 5 天才會標出來。兩條點線是最近的前高和前低；最近兩個低點墊高時，會多一條虛線的上升趨勢線。", display=display.none)
 int i_from = input.time(timestamp("2022-01-01"), "過去成績從哪一天開始算", group=G3, display=display.none)
-int i_days = input.int(1700, "用最近幾個交易日的資料", minval=450, maxval=20000, step=50, group=G3, tooltip="1,700 天剛好夠從 2022 年算起，TradingView 免費方案也跑得動。圖上如果出現紅色的「Calculation takes too long to execute」，把這裡和最下面的「Calculated bars」都改成 900。付費方案想看更久：兩個都改成 5000，上面的日期改成 2009 年。", display=display.none)
+int i_days = input.int(1700, "用最近幾個交易日的資料", minval=450, maxval=20000, step=50, group=G3, tooltip="1,700 天夠從 2022 年算起，估計 TradingView 免費方案也跑得動。圖上如果出現紅色的「Calculation takes too long to execute」，把這裡和最下面的「Calculated bars」都改成 900。付費方案想看更久：兩個都改成 5000，上面的日期改成 2009 年。", display=display.none)
 
 if not timeframe.isdaily or timeframe.multiplier != 1
     runtime.error("請把圖切到日線（1D）再使用。")

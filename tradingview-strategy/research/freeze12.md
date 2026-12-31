@@ -8,7 +8,7 @@ The owner said that what they need is a steady indicator they can trade short te
 
 Known before this test:
 - The rule in use: 228 trades 2002-2026, 75% wins, +0.61% per trade after costs at 50% of the account.
-- The same dips without any trend filter: +4.4% a year instead of +2.6%, deepest fall 20% instead of 9% (50% of the account per trade; README section 8).
+- The same dips without any trend filter: +4.4% a year instead of +2.6%, deepest fall 20% instead of 9% (50% of the account per trade; README_v1 section 8).
 - An article read in round 2 ([QuantSeeker, February 2025](https://www.quantseeker.com/p/turn-of-the-month-strategies-do-they)): the classic turn-of-the-month window (last trading day to the third day of the new month) has mostly disappeared in US funds; the wider window of [Etula, Rinne, Suominen and Vaittinen (2020)](https://doi.org/10.1093/rfs/hhz054), three days before to three days after the last trading day, is still there over the whole sample but has declined since about 2015. No return of a calendar window has been computed in this project.
 - An article dated 2026-12-22 ([Quantpedia](https://quantpedia.com/the-internal-bar-strength-effect-revisited-ii-calendar-and-trend-robustness-of-the-ibs-after-2013/)): buying weak closes in 16 stock funds still paid after 2013, above the 200-day average (Sharpe 1.17) and, less, below it (0.36), before costs.
 - Selling short after a two-day rise below the 200-day average: 138 trades on the trio, 62% wins, +0.37% [-0.33, +1.02] before the fixed fee. Not good enough, so no short rule is tested again.

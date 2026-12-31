@@ -18,7 +18,7 @@
 //         想自己比較，到「輸入」的「買進前多看一個條件」打開，再看策略報告的筆數、勝率和淨利怎麼變。
 // 成本：預設每張單 2.2 美元（moomoo 美國公司、非美國居民、100 股以內的估算）加 3 跳滑價。新加坡公司有免佣金優惠時約 1.2 美元。換市場或券商，要到「屬性」改成實際費率。
 // 沒做的事：腳本不會看新聞、不會自動下單，也不知道您實際買了什麼。
-// 可靠度：測試前寫了五項標準，現在這個版本（每筆 50%）只過兩項，不要當成已經證明會賺的工具。細節在 README 第 8 節。
+// 可靠度：測試前寫了五項標準，現在這個版本（每筆 50%）只過兩項，不要當成已經證明會賺的工具。細節在 README_v1 第 8 節。
 strategy("拉回買進、創新高賣出 v1.2", shorttitle="拉回買 v1.2", overlay=true, max_labels_count=60, max_lines_count=10, initial_capital=3000, default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, commission_type=strategy.commission.cash_per_order, commission_value=2.2, slippage=3, margin_long=100, margin_short=50, calc_on_every_tick=false, process_orders_on_close=false, behind_chart=false, calc_bars_count=5000)
 
 // ───── 設定 ─────

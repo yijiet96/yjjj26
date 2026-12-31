@@ -73,7 +73,7 @@ Checks a daily job needs:
 
 - PineTS is not made or approved by TradingView. The project calls direct Pine execution "experimental". In June 2026 its notes said that 12 of 31 reference strategies matched TradingView to about three decimals and that the rest differed in some number fields; the simulated broker was rebuilt in October 2026 and no new total has been published. LuxAlgo's [own guide](https://www.luxalgo.com/blog/run-pine-script-outside-tradingview/) lists "the numbers are close but not identical" as a common problem, mostly from too little history.
 - The documented differences are in things this script does not use (liquidation price, currency conversion, linked orders, loss inside a trade, Sharpe and Sortino ratios) or about one cent or less (commission rounding).
-- Not shown: that TradingView gives the same trades. Only the user can compare that (README section 4, step 6).
+- Not shown: that TradingView gives the same trades. Only the user can compare that (README_v1 section 4, step 6).
 - It has no TradingView prices. Built-in sources: Binance (crypto, no key), FMP and Alpaca (US shares, own key). In tests with imitated answers the FMP and Alpaca sources left most rows of this script's table empty, so prices have to be passed in. The real services were not tried.
 - It only calculates. Nothing in it sends an order to a broker, and with own prices it makes no connection to the internet.
 - It is not strictly needed for the daily check: the rule is short, and the separate calculation gives the same answer. Running both and comparing them is the safer way.
