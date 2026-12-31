@@ -1,0 +1,476 @@
+//@version=6
+// 大盤短線 v2：拉回＋月底。看日線、抱幾天到幾週的短線指標，不是投資建議。
+// 兩種買點，只做多，一次只抱一檔：
+//   拉回：SPY、QQQ、IWM 任何一檔，收盤在 200 日均線之上、而且 RSI(2) 低於 10 → 下次開盤買。兩檔以上同時符合，買 RSI(2) 最低的那檔。
+//         賣：收盤是最近 10 天最高的收盤價；或收盤跌到 200 日均線以下超過 3%；或抱滿 40 個交易日 → 下次開盤賣。
+//   月底：每個月倒數第 4 個交易日的開盤買 SPY，下個月第 4 個交易日的開盤賣。每月固定一次，日期事先就知道。
+//   手上這一檔又出現另一種買點：不加碼，等兩種都結束才賣。手上有股票時，別檔的買點一律跳過。
+//   賣出的那個晚上不買別檔。唯一例外：手上的 QQQ 或 IWM 剛好在月底買點那次開盤要賣 → 同一個開盤先賣掉、再買 SPY。還沒到要賣就續抱，那個月的月底買點跳過。
+// 用法：把圖切到 SPY、QQQ 或 IWM 的「日線」，三張圖的面板都一樣。美股開盤前約 1 小時看一次（夏令時間是台灣 20:30，冬令時間是 21:30）：
+//       先重新整理網頁，再看面板第一行，照著做。清晨剛收盤時價格可能還會修正，不要以那時的面板為準。
+// 面板說的「規則手上」是照規則應該有的持股。您漏掉買進就算了，等下一次；漏掉賣出就盡快補賣。
+// 規則的數字寫死在程式裡，不給調：去調數字配合過去的走勢，是短線指標最常失效的原因。
+// 道氏的高低點、前低、前高和成交量都有顯示，但不影響買賣：之前加進買點測過，沒有一項看得出加了會更好。
+// 沒做的事：不看新聞、不會自動下單、不知道您實際買了什麼、不知道臨時休市（颱風、國喪）。
+indicator("大盤短線 v2：拉回＋月底", shorttitle="大盤短線 v2", overlay=true, max_labels_count=500, max_lines_count=50, calc_bars_count=5000)
+
+// ───── 設定 ─────
+string G1 = "您的帳戶"
+float i_cash = input.float(3000, "帳戶金額（美元）", minval=100, step=100, group=G1, tooltip="用來算股數，以及手續費佔帳戶多少。10 萬台幣大約 3,000 美元，請改成您帳戶的實際金額。", display=display.none)
+float i_pct = input.float(50, "每筆用帳戶的幾 %", minval=5, maxval=95, step=5, group=G1, tooltip="面板的股數和過去成績都用這個比例。最多 95%：開盤如果跳高，才不會買不起算好的股數。", display=display.none)
+float i_fee = input.float(2.2, "每張單手續費（美元）", minval=0, step=0.1, group=G1, tooltip="買和賣各算一次。2.2 美元是 moomoo 美國公司、非美國居民、100 股以內的估算。改成您實際的費用，過去成績會跟著變。", display=display.none)
+string G2 = "買點（建議兩種都開）"
+bool i_A = input.bool(true, "用「拉回」買點", group=G2, display=display.none)
+bool i_B = input.bool(true, "用「月底」買點", group=G2, display=display.none)
+string G3 = "顯示"
+bool i_grid = input.bool(true, "顯示三檔的表格（右下）", group=G3, tooltip="「下個收盤這樣就買」：下一個交易日的收盤價如果低於這個數字，就會出現拉回買點。「高低點」和「量」是道氏和成交量的參考，不影響買賣。", display=display.none)
+bool i_past = input.bool(true, "顯示過去成績（左下）", group=G3, tooltip="面板自己照規則走一遍算出來的，三檔一起算。沒有算股息。TradingView 的策略測試器一次只能看一檔，所以不用它。", display=display.none)
+string i_size = input.string("一般", "字體", options=["小", "一般", "大"], group=G3, display=display.none)
+bool i_trd = input.bool(true, "圖上標出買進和賣出", group=G3, tooltip="只標這張圖的這一檔。規則買的是別檔時，要切到那一檔的圖才看得到。藍色底是規則手上有這檔的期間。", display=display.none)
+bool i_dow = input.bool(true, "圖上標出高低點、前低、前高（道氏，只供參考）", group=G3, tooltip="「高↑」是比前一個高點高，「高↓」是比前一個高點低；「低↑」「低↓」也一樣。高低點用「比前後各 5 天都高（低）」來認，所以要等 5 天才會標出來。兩條點線是最近的前高和前低；最近兩個低點墊高時，會多一條虛線的上升趨勢線。", display=display.none)
+int i_from = input.time(timestamp("2009-01-01T00:00:00"), "過去成績從哪一天開始算", group=G3, display=display.none)
+
+if not timeframe.isdaily or timeframe.multiplier != 1
+    runtime.error("請把圖切到日線（1D）再使用。")
+int ME = syminfo.ticker == "SPY" ? 1 : syminfo.ticker == "QQQ" ? 2 : syminfo.ticker == "IWM" ? 3 : 0
+if ME == 0 and syminfo.ticker != "SPYM" and syminfo.ticker != "QQQM"
+    runtime.error("請把圖切到 SPY、QQQ 或 IWM 的日線再使用。")
+
+// ───── 規則的數字（測試前就定好，不要改） ─────
+int LEN = 200       // 大趨勢用幾日均線
+float RL = 10       // 拉回：RSI(2) 低於多少
+int NEW = 10        // 賣：創幾日新高
+float BRK = 0.97    // 賣：跌到均線的幾倍以下
+int MAXA = 40       // 賣：拉回單最多抱幾個交易日
+int LAST = 4        // 月底：倒數第幾個交易日開盤買
+int FIRST = 3       // 月底：下個月第幾個交易日收盤後賣
+float SLIP = 0.0002 // 滑價：買賣各 0.02%
+
+// ───── 美股行事曆：用休市規則推算，不含臨時休市 ─────
+int DAY = 86400000
+f_noon(int y, int m, int d) => timestamp("UTC", y, m, d, 12, 0)
+f_goodFriday(int y) =>
+    int a = y % 19
+    int b = int(y / 100)
+    int c = y % 100
+    int d = int(b / 4)
+    int e = b % 4
+    int f = int((b + 8) / 25)
+    int g = int((b - f + 1) / 3)
+    int h = (19 * a + b - d - g + 15) % 30
+    int i = int(c / 4)
+    int k = c % 4
+    int l = (32 + 2 * e + 2 * i - h - k) % 7
+    int m = int((a + 11 * h + 22 * l) / 451)
+    int n = h + l - 7 * m + 114
+    f_noon(y, int(n / 31), n % 31 + 1) - 2 * DAY
+// t 是某一天的中午（UTC）。固定日期的假日遇週六提前到週五、遇週日延到週一；元旦遇週六不補假
+f_open(int t) =>
+    int y = year(t, "UTC")
+    int m = month(t, "UTC")
+    int d = dayofmonth(t, "UTC")
+    int w = dayofweek(t, "UTC")
+    bool mon = w == dayofweek.monday
+    bool fri = w == dayofweek.friday
+    bool off = w == dayofweek.saturday or w == dayofweek.sunday
+    if m == 1
+        off := off or d == 1 or (mon and (d == 2 or (d >= 15 and d <= 21)))
+    if m == 2
+        off := off or (mon and d >= 15 and d <= 21)
+    if m == 3 or m == 4
+        off := off or t == f_goodFriday(y)
+    if m == 5
+        off := off or (mon and d >= 25)
+    if m == 6 and y >= 2022
+        off := off or d == 19 or (fri and d == 18) or (mon and d == 20)
+    if m == 7
+        off := off or d == 4 or (fri and d == 3) or (mon and d == 5)
+    if m == 9
+        off := off or (mon and d <= 7)
+    if m == 11
+        off := off or (w == dayofweek.thursday and d >= 22 and d <= 28)
+    if m == 12
+        off := off or d == 25 or (fri and d == 24) or (mon and d == 26)
+    not off
+// t 之後（go = 1）或之前（go = -1）的第 n 個交易日
+f_step(int t, int n, int go) =>
+    int x = t
+    int k = 0
+    while k < n
+        x += go * DAY
+        if f_open(x)
+            k += 1
+    x
+// t 那個月的下個月 1 日
+f_nextMonth(int t) =>
+    int m = month(t, "UTC")
+    int y = year(t, "UTC")
+    m == 12 ? f_noon(y + 1, 1, 1) : f_noon(y, m + 1, 1)
+// t 那個月的月底買進日，和那筆單預定的賣出日
+f_buyDay(int t) => f_step(f_nextMonth(t), LAST, -1)
+f_sellDay(int t) => f_step(f_nextMonth(t) - DAY, FIRST + 1, 1)
+f_md(int t) =>
+    int w = dayofweek(t, "UTC")
+    string c = w == dayofweek.monday ? "一" : w == dayofweek.tuesday ? "二" : w == dayofweek.wednesday ? "三" : w == dayofweek.thursday ? "四" : w == dayofweek.friday ? "五" : w == dayofweek.saturday ? "六" : "日"
+    str.tostring(month(t, "UTC")) + "/" + str.tostring(dayofmonth(t, "UTC")) + "（" + c + "）"
+// 那一天美股開盤是台灣幾點
+f_bell(int t) => timestamp("America/New_York", year(t, "UTC"), month(t, "UTC"), dayofmonth(t, "UTC"), 9, 30)
+f_tw(int t) => str.format_time(f_bell(t), "HH:mm", "Asia/Taipei")
+
+// ───── 每一檔的計算 ─────
+int SW = 5  // 高點、低點：比前後各 5 天都高（低）才算
+f_swing() =>
+    float hiW = ta.highest(high, SW)
+    float loW = ta.lowest(low, SW)
+    float hiB = hiW[SW + 1]
+    float loB = loW[SW + 1]
+    bool ph = high[SW] > hiW and high[SW] > hiB
+    bool pl = low[SW] < loW and low[SW] < loB
+    var float h1 = na
+    var float h2 = na
+    var float l1 = na
+    var float l2 = na
+    var int p1 = na
+    var int p2 = na
+    if ph
+        h2 := h1
+        h1 := high[SW]
+    if pl
+        l2 := l1
+        p2 := p1
+        l1 := low[SW]
+        p1 := bar_index - SW
+    [h1, h2, l1, l2, p1, p2, ph, pl]
+// 回傳：開盤、收盤、均線、RSI、有沒有拉回買點、拉回單該不該賣（1 創新高、2 趨勢壞了）、
+//       下個收盤低於多少就有拉回買點、但要高於多少、下個收盤到多少以上算創新高、低於多少算趨勢壞了、高低點結構、量是平常的幾倍
+f_fund() =>
+    float ma = ta.sma(close, LEN)
+    float ch = ta.change(close)
+    float up = ta.rma(math.max(ch, 0), 2)
+    float dn = ta.rma(math.max(-ch, 0), 2)
+    float rs = dn == 0 ? 100 : up == 0 ? 0 : 100 - 100 / (1 + up / dn)
+    float hi = ta.highest(close, NEW)
+    float hiNext = ta.highest(close, NEW - 1)
+    float sm = math.sum(close, LEN - 1)
+    float k = (100 - RL) / RL
+    float buyAt = k * up >= dn ? close - (k * up - dn) : close + (dn / k - up)
+    [h1, h2, l1, l2, p1, p2, ph, pl] = f_swing()
+    float av = ta.sma(volume, 20)
+    int st = na(h2) or na(l2) ? 9 : h1 > h2 and l1 > l2 ? 1 : h1 < h2 and l1 < l2 ? -1 : 0
+    [open, close, ma, rs, close > ma and rs < RL, close >= hi ? 1 : close < ma * BRK ? 2 : 0, buyAt, sm / (LEN - 1), hiNext, BRK * sm / (LEN - BRK), st, volume / av[1]]
+
+[o1, c1, m1, r1, b1, x1, w1, n1, h1, k1, s1, v1] = request.security("AMEX:SPY", "D", f_fund())
+[o2, c2, m2, r2, b2, x2, w2, n2, h2, k2, s2, v2] = request.security("NASDAQ:QQQ", "D", f_fund())
+[o3, c3, m3, r3, b3, x3, w3, n3, h3, k3, s3, v3] = request.security("AMEX:IWM", "D", f_fund())
+// 同一個指數、股價較低的 ETF，只用來算股數
+float twS = request.security("AMEX:SPYM", "D", close, ignore_invalid_symbol=true, calc_bars_count=10)
+float twQ = request.security("NASDAQ:QQQM", "D", close, ignore_invalid_symbol=true, calc_bars_count=10)
+
+// ───── 照規則走一遍 ─────
+f_pick(int i, float a, float b, float c) => i == 1 ? a : i == 2 ? b : i == 3 ? c : na
+f_name(int i) => i == 1 ? "SPY" : i == 2 ? "QQQ" : i == 3 ? "IWM" : ""
+f_kind(bool a, bool b) => a and b ? "拉回＋月底" : a ? "拉回" : "月底"
+f_pc(float x) => (x >= 0 ? "+" : "−") + str.tostring(math.abs(x) * 100, "0.0") + "%"
+bool live = not barstate.isconfirmed  // 美股交易中，今天的 K 棒還沒收
+int today = f_noon(year, month, dayofmonth)
+int mo = month
+int yr = year
+var int nd = 0  // 這個月的第幾個交易日
+nd := mo != mo[1] ? 1 : nd + 1
+bool sB = i_B and dayofmonth > 14 and f_step(today, 1, 1) == f_buyDay(today)
+
+var int pos = 0          // 規則手上：0 沒有、1 SPY、2 QQQ、3 IWM
+var bool onA = false     // 拉回單還沒結束
+var bool onB = false     // 月底單還沒結束
+var int nA = 0
+var int held = 0
+var int dIn = na
+var float px = na
+var float feIn = 0.0
+var float units = 0.0
+var float cash = 1.0
+var float eqv = 1.0      // 前一個收盤的帳戶（起始是 1）
+var string kind = ""
+var string why = ""
+var int oBuy = 0         // 下次開盤要買的
+var bool oA = false
+var bool oB = false
+var bool oSell = false   // 下次開盤要賣
+float FE = i_fee / i_cash
+// 開盤：先賣，再買
+bool didSell = false
+bool didBuy = false
+int soldPos = 0
+int soldBars = 0
+int soldIn = na
+float ret = na
+if oSell and pos > 0
+    float p = f_pick(pos, o1, o2, o3) * (1 - SLIP)
+    float fe = FE * eqv
+    ret := (units * (p - px) - fe - feIn) / (units * px)
+    cash += units * p - fe
+    didSell := true
+    soldPos := pos
+    soldBars := held
+    soldIn := dIn
+    pos := 0
+    units := 0.0
+    onA := false
+    onB := false
+if oBuy > 0 and pos == 0
+    px := f_pick(oBuy, o1, o2, o3) * (1 + SLIP)
+    feIn := FE * eqv
+    units := math.min(i_pct / 100 * eqv, cash - feIn) / px
+    cash -= units * px + feIn
+    didBuy := true
+    pos := oBuy
+    onA := oA
+    onB := oB
+    kind := f_kind(oA, oB)
+    nA := 0
+    held := 0
+    dIn := today
+oSell := false
+oBuy := 0
+oA := false
+oB := false
+// 收盤：先看手上的單結束了沒，再看有沒有新的買點
+var float peak = 1.0
+var float fall = 0.0
+var float yBase = 1.0
+var int t0 = na          // 真正開始算的那一天（資料不夠長時，會比設定的晚）
+var int nT = 0
+var int nW = 0
+var float sumR = 0.0
+var string rec1 = ""
+var string rec2 = ""
+var string rec3 = ""
+string soldTxt = ""
+if na(t0) and time >= i_from and not na(m1)
+    t0 := time
+if barstate.isconfirmed
+    if yr != yr[1]
+        yBase := eqv
+    if didSell
+        soldTxt := f_md(soldIn) + "買、" + f_md(today) + "賣 " + f_name(soldPos) + " " + f_pc(ret)
+        nT += 1
+        nW += ret > 0 ? 1 : 0
+        sumR += ret
+        rec3 := rec2
+        rec2 := rec1
+        rec1 := soldTxt
+    if pos > 0
+        held += 1
+        nA += 1
+        int xa = pos == 1 ? x1 : pos == 2 ? x2 : x3
+        bool ba = pos == 1 ? b1 : pos == 2 ? b2 : b3
+        if onA and (xa > 0 or nA >= MAXA)
+            onA := false
+            why := xa == 1 ? "收盤創 " + str.tostring(NEW) + " 日新高" : xa == 2 ? "跌破 200 日均線超過 3%，趨勢壞了" : "拉回單抱滿 " + str.tostring(MAXA) + " 個交易日"
+        if onB and nd == FIRST
+            onB := false
+            why := "月底單到了預定的賣出日"
+        if not onA and i_A and ba
+            onA := true
+            nA := 0
+        if not onB and sB and pos == 1
+            onB := true
+        if not onA and not onB
+            oSell := true
+            if sB and pos != 1
+                oBuy := 1
+                oB := true
+    else if time >= i_from
+        float q1 = i_A and b1 ? r1 : 1000.0
+        float q2 = i_A and b2 ? r2 : 1000.0
+        float q3 = i_A and b3 ? r3 : 1000.0
+        float q = math.min(q1, q2, q3)
+        if q < 1000
+            oBuy := q == q1 ? 1 : q == q2 ? 2 : 3
+            oA := true
+            oB := sB and oBuy == 1
+        else if sB
+            oBuy := 1
+            oB := true
+    eqv := cash + (pos > 0 ? units * f_pick(pos, c1, c2, c3) : 0.0)
+    peak := math.max(peak, eqv)
+    fall := math.max(fall, 1 - eqv / peak)
+
+// ───── 圖上的線和標記 ─────
+color BLUE = #2a78d6
+color RUST = #b3423a
+color INK = color.new(chart.fg_color, 0)
+color DIM = color.new(chart.fg_color, 40)
+color CLEAR = color.new(chart.fg_color, 100)
+float myMa = f_pick(ME, m1, m2, m3)
+bool mine = pos == ME
+plot(myMa, "200 日均線", color=color.new(#5b6b7f, 0), linewidth=2)
+plot(mine and onA ? f_pick(ME, h1, h2, h3) : na, "拉回單：下個收盤到這裡以上就賣", color=color.new(BLUE, 0), linewidth=1, style=plot.style_linebr)
+plot(mine and onA ? f_pick(ME, k1, k2, k3) : na, "拉回單：下個收盤低於這裡就認錯賣出", color=color.new(RUST, 0), linewidth=1, style=plot.style_linebr)
+bgcolor(i_trd and mine ? color.new(BLUE, 92) : na, title="規則手上有這檔")
+plot(eqv, "照規則做的帳戶（起始 1）", display=display.data_window)
+plot(pos, "規則手上（0 沒有、1 SPY、2 QQQ、3 IWM）", display=display.data_window)
+bool tagS = i_trd and didSell and soldPos == ME
+bool tagB = i_trd and didBuy and mine
+if barstate.isconfirmed
+    if tagS
+        label.new(bar_index, high, "賣 " + f_pc(ret), yloc=yloc.abovebar, style=label.style_label_down, color=color.new(ret > 0 ? BLUE : RUST, 0), textcolor=color.white, size=size.small, tooltip=soldTxt + "（扣掉手續費和滑價），抱 " + str.tostring(soldBars) + " 個交易日")
+    if tagB
+        label.new(bar_index, low, "買 " + kind, yloc=yloc.belowbar, style=label.style_label_up, color=color.new(#5b6b7f, 0), textcolor=color.white, size=size.small)
+
+// 道氏：高低點、前低、前高、上升趨勢線（只畫圖，不影響買賣）
+[gH1, gH2, gL1, gL2, gP1, gP2, newH, newL] = f_swing()
+var line lnLow = na
+var line lnHigh = na
+var line lnUp = na
+bool recent = i_dow and last_bar_index - bar_index < 400 and barstate.isconfirmed  // 只畫最近 400 天，省計算時間
+if recent and newH
+    if not tagS[SW]  // 那一天已經有賣出的標記，就不要疊上去
+        label.new(bar_index - SW, gH1, na(gH2) ? "高" : gH1 > gH2 ? "高↑" : gH1 < gH2 ? "高↓" : "高＝", style=label.style_label_down, color=CLEAR, textcolor=DIM, size=size.small)
+    line.delete(lnHigh)
+    lnHigh := line.new(bar_index - SW, gH1, bar_index, gH1, extend=extend.right, color=color.new(chart.fg_color, 65), style=line.style_dotted)
+if recent and newL
+    if not tagB[SW]
+        label.new(bar_index - SW, gL1, na(gL2) ? "低" : gL1 > gL2 ? "低↑" : gL1 < gL2 ? "低↓" : "低＝", style=label.style_label_up, color=CLEAR, textcolor=DIM, size=size.small)
+    line.delete(lnLow)
+    lnLow := line.new(bar_index - SW, gL1, bar_index, gL1, extend=extend.right, color=color.new(chart.fg_color, 40), style=line.style_dotted)
+    line.delete(lnUp)
+    lnUp := na
+    if gL1 > gL2
+        lnUp := line.new(gP2, gL2, gP1, gL1, extend=extend.right, color=color.new(#5b6b7f, 35), style=line.style_dashed)
+
+// ───── 面板 ─────
+// 交易中的 K 棒還沒收，表格一律用上一個收盤的數字
+float C1 = live ? c1[1] : c1
+float C2 = live ? c2[1] : c2
+float C3 = live ? c3[1] : c3
+float M1 = live ? m1[1] : m1
+float M2 = live ? m2[1] : m2
+float M3 = live ? m3[1] : m3
+float R1 = live ? r1[1] : r1
+float R2 = live ? r2[1] : r2
+float R3 = live ? r3[1] : r3
+float W1 = live ? w1[1] : w1
+float W2 = live ? w2[1] : w2
+float W3 = live ? w3[1] : w3
+float N1 = live ? n1[1] : n1
+float N2 = live ? n2[1] : n2
+float N3 = live ? n3[1] : n3
+float H1 = live ? h1[1] : h1
+float H2 = live ? h2[1] : h2
+float H3 = live ? h3[1] : h3
+float K1 = live ? k1[1] : k1
+float K2 = live ? k2[1] : k2
+float K3 = live ? k3[1] : k3
+float V1 = live ? v1[1] : v1
+float V2 = live ? v2[1] : v2
+float V3 = live ? v3[1] : v3
+int S1 = live ? s1[1] : s1
+int S2 = live ? s2[1] : s2
+int S3 = live ? s3[1] : s3
+
+string TS = i_size == "小" ? size.small : i_size == "大" ? size.large : size.normal
+string TB = i_size == "小" ? size.normal : i_size == "大" ? size.huge : size.large
+color EDGE = color.new(chart.fg_color, 85)
+color FRAME = color.new(chart.fg_color, 60)
+var table tb = table.new(position.top_right, 1, 5, border_width=1, border_color=EDGE, frame_width=1, frame_color=FRAME, bgcolor=chart.bg_color)
+var table gd = table.new(position.bottom_right, 7, 4, border_width=1, border_color=EDGE, frame_width=1, frame_color=FRAME, bgcolor=chart.bg_color)
+var table ps = table.new(position.bottom_left, 1, 2, border_width=1, border_color=EDGE, frame_width=1, frame_color=FRAME, bgcolor=chart.bg_color)
+f_line(table id, int row, string txt, color ink, string sz, color bg) =>
+    table.cell(id, 0, row, txt, text_color=ink, text_size=sz, text_halign=text.align_left, bgcolor=bg)
+f_cell(int col, int row, string txt, color ink, string tip = "") =>
+    table.cell(gd, col, row, txt, text_color=ink, text_size=TS, text_halign=col == 0 ? text.align_left : text.align_center, bgcolor=chart.bg_color, tooltip=tip)
+f_row(int row, string nm, float c, float m, float r, float w, float n, int st, float v) =>
+    f_cell(0, row, nm, INK)
+    if na(c) or na(m)
+        f_cell(1, row, "沒有資料", DIM)
+    else
+        f_cell(1, row, str.tostring(c, "0.00"), INK)
+        f_cell(2, row, f_pc(c / m - 1), c > m ? INK : DIM)
+        f_cell(3, row, str.tostring(r, "0.0"), r < RL ? INK : DIM)
+        bool busy = pos > 0 and not oSell
+        f_cell(4, row, busy ? "手上有，先不看" : w > n ? "低於 " + str.tostring(w, "0.00") : "下次不會有", busy or w <= n ? DIM : INK, busy ? "一次只抱一檔。手上這檔賣掉之後，才會再出現價位" : w > n ? "而且要高於 " + str.tostring(n, "0.00") + "（200 日均線）" : "就算急跌也會掉到 200 日均線之下，不符合條件")
+        f_cell(5, row, st == 1 ? "都墊高" : st == -1 ? "都降低" : st == 0 ? "方向不一" : "資料不足", st == 1 ? INK : DIM)
+        f_cell(6, row, na(v) ? "" : "平常的 " + str.tostring(v, "0.0") + " 倍", DIM)
+f_shares(int i, float c, float tw) =>
+    float money = i_cash * i_pct / 100
+    int a = int(math.floor(money / c))
+    string alt = i == 1 ? "SPYM" : i == 2 ? "QQQM" : ""
+    string other = alt != "" and not na(tw) ? alt + " " + str.tostring(math.floor(money / tw)) + " 股" : ""
+    a < 1 ? (other == "" ? f_name(i) + "，但金額不夠買 1 股" : other) : f_name(i) + " " + str.tostring(a) + " 股" + (other == "" ? "" : "，或 " + other)
+// 手上這一筆什麼時候賣
+f_exit() =>
+    string a = "收盤到 " + str.tostring(f_pick(pos, H1, H2, H3), "0.00") + " 以上（創新高），\n或低於 " + str.tostring(f_pick(pos, K1, K2, K3), "0.00") + "（趨勢壞了），下一個開盤就賣"
+    string b = f_md(dayofmonth > 14 ? f_sellDay(today) : f_step(f_noon(year, month, 1) - DAY, FIRST + 1, 1)) + "開盤賣"
+    onA and onB ? "什麼時候賣：兩種買點都結束才賣。\n拉回單：" + a + "。\n月底單：" + b : onA ? "什麼時候賣：" + a + "。\n最多再抱 " + str.tostring(MAXA - nA) + " 個交易日" : "什麼時候賣：" + b + "。日期固定，不看漲跌，也不設停損"
+
+string act = ""
+string note = ""
+color hue = chart.bg_color
+if barstate.islast
+    int nx = live ? today : f_step(today, 1, 1)
+    string at = f_md(nx) + f_tw(nx) + " 開盤時"
+    int nb = f_buyDay(today)
+    if nb <= today or oB  // 下次開盤就是月底買點的話，這一行直接講再下一次
+        nb := f_buyDay(f_nextMonth(today))
+    string buyTxt = oBuy == 0 ? "" : f_shares(oBuy, f_pick(oBuy, C1, C2, C3), oBuy == 1 ? twS : twQ)
+    string buyWhy = oBuy == 0 ? "" : (oA ? f_name(oBuy) + " 在 200 日均線之上，急跌後 RSI(2) 只剩 " + str.tostring(f_pick(oBuy, R1, R2, R3), "0.0") + "（拉回）" : "") + (oA and oB ? "，\n也剛好是月底買點" : oB ? "月底買點，每月固定一次。預定 " + f_md(f_sellDay(nx)) + "開盤賣" : "")
+    if live
+        act := "美股開盤中，新訊號等收盤"
+        note := "今天開盤該做的：" + (didSell and didBuy ? "賣掉 " + f_name(soldPos) + "，改買 " + f_name(pos) : didSell ? "賣掉 " + f_name(soldPos) + "。還沒賣就盡快補賣" : didBuy ? "買 " + f_name(pos) + "（" + kind + "）。漏掉就算了，等下一次" : pos > 0 ? "沒有，續抱 " + f_name(pos) : "沒有")
+        hue := didSell ? color.new(#d08a2e, 75) : didBuy ? color.new(BLUE, 80) : chart.bg_color
+    else if oSell and oBuy > 0
+        act := "賣掉 " + f_name(pos) + "，改買 " + f_name(oBuy)
+        note := at + "先全部賣掉，再買 " + buyTxt + "\n為什麼賣：" + why + "\n為什麼買：" + buyWhy
+        hue := color.new(#d08a2e, 75)
+    else if oSell
+        act := "賣掉 " + f_name(pos)
+        note := at + "全部賣掉。這個晚上不買別檔\n為什麼：" + why
+        hue := color.new(#d08a2e, 75)
+    else if oBuy > 0
+        act := "買 " + f_name(oBuy)
+        note := at + "買 " + buyTxt + "\n為什麼：" + buyWhy
+        hue := color.new(BLUE, 80)
+    else if pos > 0
+        act := "續抱 " + f_name(pos) + "，不用動作"
+        note := f_exit()
+    else
+        act := "不用動作，等買點"
+        note := "等哪個先來：下一個月底買點，\n或三檔之一跌到右下表格的價位（拉回買點）"
+    f_line(tb, 0, act, INK, TB, hue)
+    f_line(tb, 1, note, INK, TS, hue)
+    f_line(tb, 2, pos == 0 ? "規則手上：沒有" + (live ? "" : "。您手上如果還有，下次開盤賣掉") : "規則手上：" + f_name(pos) + "，" + f_md(dIn) + "開盤買（" + kind + "），到現在 " + f_pc(f_pick(pos, c1, c2, c3) / px - 1), INK, TS, chart.bg_color)
+    f_line(tb, 3, i_B ? "下一個月底買點：" + f_md(nb) + f_tw(nb) + " 買 SPY，" + f_md(f_sellDay(nb)) + "賣" + (pos > 1 and not oSell ? "（那時手上還有 " + f_name(pos) + " 就跳過）" : "") : "月底買點：已關閉", INK, TS, chart.bg_color)
+    f_line(tb, 4, (live ? "表格是前一個交易日的收盤" : "數字到 " + f_md(today) + "收盤（美國日期）") + "。時間都是台灣時間。\n開盤前先重新整理網頁再看", DIM, TS, chart.bg_color)
+    if i_grid
+        f_cell(0, 0, "標的", DIM)
+        f_cell(1, 0, "收盤", DIM)
+        f_cell(2, 0, "離 200 日線", DIM)
+        f_cell(3, 0, "RSI(2)", DIM)
+        f_cell(4, 0, "下個收盤這樣就買", DIM)
+        f_cell(5, 0, "高低點", DIM)
+        f_cell(6, 0, "量", DIM)
+        f_row(1, "SPY", C1, M1, R1, W1, N1, S1, V1)
+        f_row(2, "QQQ", C2, M2, R2, W2, N2, S2, V2)
+        f_row(3, "IWM", C3, M3, R3, W3, N3, S3, V3)
+    if i_past
+        float yb = live and yr != yr[1] ? eqv : yBase
+        float yrs = math.max((time - t0) / DAY / 365.25, 0.01)
+        f_line(ps, 0, nT == 0 ? "過去成績：還沒有賣出的單" : "過去成績（" + str.format_time(t0, "yyyy", "UTC") + " 年起，每筆 " + str.tostring(i_pct, "0") + "%，推估，已扣成本、沒算股息）\n" + str.tostring(nT) + " 筆，賺錢 " + str.tostring(100.0 * nW / nT, "0") + "%，平均每筆 " + f_pc(sumR / nT) + "\n帳戶平均一年 " + f_pc(math.pow(eqv, 1 / yrs) - 1) + "，從高點最深跌 " + str.tostring(fall * 100, "0") + "%，今年 " + f_pc(eqv / yb - 1), INK, TS, chart.bg_color)
+        f_line(ps, 1, "最近三筆\n" + rec1 + (rec2 == "" ? "" : "\n" + rec2) + (rec3 == "" ? "" : "\n" + rec3), DIM, TS, chart.bg_color)
+
+// 下一個月底買點畫在圖的右邊
+var line lnNext = na
+var label lbNext = na
+if barstate.islast and i_trd and i_B and ME == 1
+    int nt = f_buyDay(today)
+    if nt <= today
+        nt := f_buyDay(f_nextMonth(today))
+    line.delete(lnNext)
+    label.delete(lbNext)
+    lnNext := line.new(f_bell(nt), low, f_bell(nt), high, xloc=xloc.bar_time, extend=extend.both, color=color.new(BLUE, 50), style=line.style_dotted)
+    lbNext := label.new(f_bell(nt), low, "月底買點\n" + f_md(nt), xloc=xloc.bar_time, style=label.style_label_up, color=CLEAR, textcolor=BLUE, size=size.small)
+
+// ───── 提醒（方案有「指標提醒」才能用；沒有就每天自己看面板） ─────
+if barstate.isrealtime and barstate.isconfirmed and (oBuy > 0 or oSell)
+    alert(act + "。" + note + "。剛收盤的價格可能修正，下單前先重新整理網頁、看面板。", alert.freq_once_per_bar_close)
