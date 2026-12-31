@@ -12,7 +12,7 @@
 // 規則的數字寫死在程式裡，不給調：去調數字配合過去的走勢，是短線指標最常失效的原因。
 // 道氏的高低點、前低、前高和成交量都有顯示，但不影響買賣：之前加進買點測過，沒有一項看得出加了會更好。
 // 沒做的事：不看新聞、不會自動下單、不知道您實際買了什麼、不知道臨時休市（颱風、國喪）。
-indicator("大盤短線 v2：拉回＋月底", shorttitle="大盤短線 v2", overlay=true, max_labels_count=500, max_lines_count=50, calc_bars_count=5000)
+indicator("大盤短線 v2：拉回＋月底", shorttitle="大盤短線 v2", overlay=true, max_labels_count=500, max_lines_count=50, calc_bars_count=1700)
 
 // ───── 設定 ─────
 string G1 = "您的帳戶"
@@ -28,7 +28,8 @@ bool i_past = input.bool(true, "顯示過去成績（左下）", group=G3, toolt
 string i_size = input.string("一般", "字體", options=["小", "一般", "大"], group=G3, display=display.none)
 bool i_trd = input.bool(true, "圖上標出買進和賣出", group=G3, tooltip="只標這張圖的這一檔。規則買的是別檔時，要切到那一檔的圖才看得到。藍色底是規則手上有這檔的期間。", display=display.none)
 bool i_dow = input.bool(true, "圖上標出高低點、前低、前高（道氏，只供參考）", group=G3, tooltip="「高↑」是比前一個高點高，「高↓」是比前一個高點低；「低↑」「低↓」也一樣。高低點用「比前後各 5 天都高（低）」來認，所以要等 5 天才會標出來。兩條點線是最近的前高和前低；最近兩個低點墊高時，會多一條虛線的上升趨勢線。", display=display.none)
-int i_from = input.time(timestamp("2009-01-01"), "過去成績從哪一天開始算", group=G3, display=display.none)
+int i_from = input.time(timestamp("2022-01-01"), "過去成績從哪一天開始算", group=G3, display=display.none)
+int i_days = input.int(1700, "用最近幾個交易日的資料", minval=450, maxval=20000, step=50, group=G3, tooltip="1,700 天剛好夠從 2022 年算起，TradingView 免費方案也跑得動。圖上如果出現紅色的「Calculation takes too long to execute」，把這裡和最下面的「Calculated bars」都改成 900。付費方案想看更久：兩個都改成 5000，上面的日期改成 2009 年。", display=display.none)
 
 if not timeframe.isdaily or timeframe.multiplier != 1
     runtime.error("請把圖切到日線（1D）再使用。")
@@ -150,23 +151,22 @@ f_swing() =>
 //       下個收盤低於多少就有拉回買點、但要高於多少、下個收盤到多少以上算創新高、低於多少算趨勢壞了、高低點結構、量是平常的幾倍
 f_fund() =>
     float ma = ta.sma(close, LEN)
-    float ch = ta.change(close)
+    float ch = close - close[1]
     float up = ta.rma(math.max(ch, 0), 2)
     float dn = ta.rma(math.max(-ch, 0), 2)
-    float rs = dn == 0 ? 100 : up == 0 ? 0 : 100 - 100 / (1 + up / dn)
-    float hi = ta.highest(close, NEW)
-    float hiNext = ta.highest(close, NEW - 1)
-    float sm = math.sum(close, LEN - 1)
+    float rs = dn == 0 ? 100 : 100 * up / (up + dn)
+    float hi = ta.highest(close, NEW - 1)          // 最近 9 天最高的收盤價：下個收盤到這裡以上，就是 10 天新高
+    float sm = ma * LEN - close[LEN - 1]           // 最近 199 天收盤價的總和
     float k = (100 - RL) / RL
     float buyAt = k * up >= dn ? close - (k * up - dn) : close + (dn / k - up)
     [h1, h2, l1, l2, p1, p2, ph, pl] = f_swing()
     float av = ta.sma(volume, 20)
     int st = na(h2) or na(l2) ? 9 : h1 > h2 and l1 > l2 ? 1 : h1 < h2 and l1 < l2 ? -1 : 0
-    [open, close, ma, rs, close > ma and rs < RL, close >= hi ? 1 : close < ma * BRK ? 2 : 0, buyAt, sm / (LEN - 1), hiNext, BRK * sm / (LEN - BRK), st, volume / av[1]]
+    [open, close, ma, rs, close > ma and rs < RL, close >= hi[1] ? 1 : close < ma * BRK ? 2 : 0, buyAt, sm / (LEN - 1), hi, BRK * sm / (LEN - BRK), st, volume / av[1]]
 
-[o1, c1, m1, r1, b1, x1, w1, n1, h1, k1, s1, v1] = request.security("AMEX:SPY", "D", f_fund())
-[o2, c2, m2, r2, b2, x2, w2, n2, h2, k2, s2, v2] = request.security("NASDAQ:QQQ", "D", f_fund())
-[o3, c3, m3, r3, b3, x3, w3, n3, h3, k3, s3, v3] = request.security("AMEX:IWM", "D", f_fund())
+[o1, c1, m1, r1, b1, x1, w1, n1, h1, k1, s1, v1] = request.security("AMEX:SPY", "D", f_fund(), calc_bars_count=i_days)
+[o2, c2, m2, r2, b2, x2, w2, n2, h2, k2, s2, v2] = request.security("NASDAQ:QQQ", "D", f_fund(), calc_bars_count=i_days)
+[o3, c3, m3, r3, b3, x3, w3, n3, h3, k3, s3, v3] = request.security("AMEX:IWM", "D", f_fund(), calc_bars_count=i_days)
 // 同一個指數、股價較低的 ETF，只用來算股數
 float twS = request.security("AMEX:SPYM", "D", close, ignore_invalid_symbol=true, calc_bars_count=10)
 float twQ = request.security("NASDAQ:QQQM", "D", close, ignore_invalid_symbol=true, calc_bars_count=10)
@@ -179,15 +179,20 @@ f_pc(float x) => (x >= 0 ? "+" : "−") + str.tostring(math.abs(x) * 100, "0.0")
 // 今天的 K 棒收了沒。剛打開網頁時，還在交易的那一根也會被當成歷史資料，所以要再看一次時間
 bool done = barstate.isconfirmed and not (barstate.ishistory and barstate.islast and timenow < time_close)
 bool live = not done
-int today = f_noon(year, month, dayofmonth)
-int mo = month
-int yr = year
+int today = time - time % DAY + 43200000  // 這一天的中午（UTC）
+// 日期每個月只算一次，省計算時間：下個月 1 日、這個月的月底買進日、它的前一個交易日
+var int nm = na
+var int bd = na
+var int sd = na
+bool newM = na(nm) or today >= nm
+if newM
+    nm := f_nextMonth(today)
+    bd := f_step(nm, LAST, -1)
+    sd := f_step(bd, 1, -1)
+bool newY = newM and month(today, "UTC") == 1
 var int nd = 0  // 這個月的第幾個交易日
-nd := mo != mo[1] ? 1 : nd + 1
-var int bd = 0  // 這個月的月底買進日，每個月只算一次（省計算時間）
-if bd == 0 or nd == 1
-    bd := f_buyDay(today)
-bool sB = i_B and bd > today and bd - today < 7 * DAY and f_step(today, 1, 1) == bd  // 下一個交易日就是月底買進日
+nd := newM ? 1 : nd + 1
+bool sB = i_B and today == sd  // 下一個交易日就是月底買進日
 
 var int pos = 0          // 規則手上：0 沒有、1 SPY、2 QQQ、3 IWM
 var bool onA = false     // 拉回單還沒結束
@@ -258,8 +263,8 @@ var string rec3 = ""
 string soldTxt = ""
 if na(t0) and time >= i_from and not na(m1)
     t0 := time
-if done
-    if yr != yr[1]
+if done and not na(t0)
+    if newY
         yBase := eqv
     if didSell
         soldTxt := f_md(soldIn) + "買、" + f_md(today) + "賣 " + f_name(soldPos) + " " + f_pc(ret)
@@ -290,7 +295,7 @@ if done
             if sB and pos != 1
                 oBuy := 1
                 oB := true
-    else if time >= i_from
+    else
         float q1 = i_A and b1 ? r1 : 1000.0
         float q2 = i_A and b2 ? r2 : 1000.0
         float q3 = i_A and b3 ? r3 : 1000.0
@@ -420,7 +425,7 @@ if barstate.islast
     int S3 = live ? s3[1] : s3
     int nx = live ? today : f_step(today, 1, 1)
     string at = f_md(nx) + f_tw(nx) + " 開盤時"
-    int nb = f_buyDay(today)
+    int nb = bd
     if nb <= today or oB  // 下次開盤就是月底買點的話，這一行直接講再下一次
         nb := f_buyDay(f_nextMonth(today))
     string buyTxt = oBuy == 0 ? "" : f_shares(oBuy, f_pick(oBuy, C1, C2, C3), oBuy == 1 ? twS : twQ)
@@ -464,7 +469,7 @@ if barstate.islast
         f_row(2, "QQQ", C2, M2, R2, W2, N2, S2, V2)
         f_row(3, "IWM", C3, M3, R3, W3, N3, S3, V3)
     if i_past
-        float yb = live and yr != yr[1] ? eqv : yBase
+        float yb = live and newY ? eqv : yBase
         float yrs = math.max((time - t0) / DAY / 365.25, 0.01)
         f_line(ps, 0, nT == 0 ? "過去成績：還沒有賣出的單" : "過去成績（" + str.format_time(t0, "yyyy", "UTC") + " 年起，推估）\n" + str.tostring(nT) + " 筆，賺錢 " + str.tostring(100.0 * nW / nT, "0") + "%，平均每筆 " + f_pc(sumR / nT) + "\n帳戶一年 " + f_pc(math.pow(eqv, 1 / yrs) - 1) + "，最深跌 " + str.tostring(fall * 100, "0") + "%，今年 " + f_pc(eqv / yb - 1) + "\n每筆用 " + str.tostring(i_pct, "0") + "%，已扣成本，沒算股息", INK, TS, chart.bg_color)
         f_line(ps, 1, "最近三筆\n" + rec1 + (rec2 == "" ? "" : "\n" + rec2) + (rec3 == "" ? "" : "\n" + rec3), DIM, TS, chart.bg_color)
@@ -473,7 +478,7 @@ if barstate.islast
 var line lnNext = na
 var label lbNext = na
 if barstate.islast and i_trd and i_B and ME == 1
-    int nt = f_buyDay(today)
+    int nt = bd
     if nt <= today or oB  // 和面板同一個日期
         nt := f_buyDay(f_nextMonth(today))
     line.delete(lnNext)
