@@ -29,15 +29,15 @@ string i_size = input.string("一般", "字體", options=["小", "一般", "大"
 bool i_trd = input.bool(true, "圖上標出買進和賣出", group=G3, tooltip="只標這張圖的這一檔。規則買的是別檔時，要切到那一檔的圖才看得到。藍色底是規則手上有這檔的期間。", display=display.none)
 bool i_dow = input.bool(true, "圖上標出高低點、前低、前高（道氏，只供參考）", group=G3, tooltip="「高↑」是比前一個高點高，「高↓」是比前一個高點低；「低↑」「低↓」也一樣。高低點用「比前後各 5 天都高（低）」來認，所以要等 5 天才會標出來。兩條點線是最近的前高和前低；最近兩個低點墊高時，會多一條虛線的上升趨勢線。", display=display.none)
 int i_from = input.time(timestamp("2022-01-01"), "過去成績從哪一天開始算", group=G3, display=display.none)
-int i_days = input.int(1700, "用最近幾個交易日的資料", minval=450, maxval=20000, step=50, group=G3, tooltip="1,700 天夠從 2022 年算起，估計 TradingView 免費方案也跑得動。圖上如果出現紅色的「Calculation takes too long to execute」，把這裡和最下面的「Calculated bars」都改成 900。付費方案想看更久：兩個都改成 5000，上面的日期改成 2009 年。", display=display.none)
+int i_days = input.int(1700, "用最近幾個交易日的資料", minval=450, maxval=20000, step=50, group=G3, tooltip="1,700 天夠從 2022 年算起，估計 TradingView 免費方案也跑得動。圖上如果出現紅色的「Calculation takes too long to execute」，把這裡和「Calculation」那一組的「Calculated bars」（介面可能翻成中文）都改成 900。付費方案想看更久：兩個都改成 5000，上面的日期改成 2009 年。", display=display.none)
 
 if not timeframe.isdaily or timeframe.multiplier != 1
     runtime.error("請把圖切到日線（1D）再使用。")
 if not chart.is_standard
     runtime.error("請把圖換成一般的 K 線（不要用平均 K 線、磚形圖這類圖形）。")
 int ME = syminfo.ticker == "SPY" ? 1 : syminfo.ticker == "QQQ" ? 2 : syminfo.ticker == "IWM" ? 3 : 0
-if ME == 0 and syminfo.ticker != "SPYM" and syminfo.ticker != "QQQM"
-    runtime.error("請把圖切到 SPY、QQQ 或 IWM 的日線再使用。")
+if (ME == 0 and syminfo.ticker != "SPYM" and syminfo.ticker != "QQQM") or syminfo.currency != "USD"
+    runtime.error("請把圖切到美國掛牌（美元報價）的 SPY、QQQ 或 IWM 的日線再使用。")
 
 max_bars_back(time, 500)  // 讓線可以畫回 500 天前
 
@@ -190,8 +190,8 @@ if newM
     bd := f_step(nm, LAST, -1)
     sd := f_step(bd, 1, -1)
 bool newY = newM and month(today, "UTC") == 1
-var int nd = 0  // 這個月的第幾個交易日
-nd := newM ? 1 : nd + 1
+var int nd = 9  // 這個月的第幾個交易日。資料的第一個月可能從月中開始，先給大數字，免得月底單太早賣
+nd := newM and bar_index > 0 ? 1 : nd + 1
 bool sB = i_B and today == sd  // 下一個交易日就是月底買進日
 
 var int pos = 0          // 規則手上：0 沒有、1 SPY、2 QQQ、3 IWM
@@ -367,8 +367,8 @@ f_line(table id, int row, string txt, color ink, string sz, color bg) =>
     table.cell(id, 0, row, txt, text_color=ink, text_size=sz, text_halign=text.align_left, bgcolor=bg)
 f_cell(int col, int row, string txt, color ink, string tip = "") =>
     table.cell(gd, col, row, txt, text_color=ink, text_size=TS, text_halign=col == 0 ? text.align_left : text.align_center, bgcolor=chart.bg_color, tooltip=tip)
-f_row(int row, string nm, float c, float m, float r, float w, float n, int st, float v) =>
-    f_cell(0, row, nm, INK)
+f_row(int row, string tk, float c, float m, float r, float w, float n, int st, float v) =>
+    f_cell(0, row, tk, INK)
     if na(c) or na(m)
         f_cell(1, row, "沒有資料", DIM)
     else
