@@ -19,9 +19,9 @@ string G1 = "您的帳戶"
 float i_cash = input.float(3000, "帳戶金額（美元）", minval=100, step=100, group=G1, tooltip="用來算股數，以及手續費佔帳戶多少。10 萬台幣大約 3,000 美元，請改成您要投入這套做法的金額，不含原有的股票。", display=display.none)
 float i_pct = input.float(50, "每筆用帳戶的幾 %", minval=5, maxval=95, step=5, group=G1, tooltip="面板的股數和過去成績都用這個比例。最多 95%：開盤如果跳高，才不會買不起算好的股數。", display=display.none)
 float i_fee = input.float(2.2, "每張單手續費（美元）", minval=0, step=0.1, group=G1, tooltip="買和賣各算一次。2.2 美元是 moomoo 美國公司、非美國居民、100 股以內的估算。改成您實際的費用，過去成績會跟著變。", display=display.none)
-string G2 = "買點（建議兩種都開）"
+string G2 = "買點（預設兩種都開）"
 bool i_A = input.bool(true, "用「拉回」買點", group=G2, display=display.none)
-bool i_B = input.bool(true, "用「月底」買點", group=G2, display=display.none)
+bool i_B = input.bool(true, "用「月底」買點", group=G2, tooltip="兩種都開：一年約 14 筆，賣掉後最久等 1 個月就有下一次；賺錢的筆數 65%，近 5 年 58%。關掉月底、只留拉回：一年約 9 筆，最久等過 13 個月；賺錢的筆數 75%，近 5 年 73%。都是 2002 年以來、每筆 50%、扣掉成本的推估。", display=display.none)
 string G3 = "顯示"
 bool i_grid = input.bool(true, "顯示三檔的表格（右下）", group=G3, tooltip="「下個收盤這樣就買」：下一個交易日的收盤價如果低於這個數字，就會出現拉回買點。「高低點」和「量」是道氏和成交量的參考，不影響買賣。", display=display.none)
 bool i_past = input.bool(true, "顯示過去成績（左下）", group=G3, tooltip="面板自己照規則走一遍算出來的，三檔一起算。沒有算股息。TradingView 的策略測試器一次只能看一檔，所以不用它。", display=display.none)
@@ -376,7 +376,7 @@ f_row(int row, string tk, float c, float m, float r, float w, float n, int st, f
         f_cell(2, row, f_pc(c / m - 1), c > m ? INK : DIM)
         f_cell(3, row, str.tostring(r, "0.0"), r < RL ? INK : DIM)
         bool busy = oBuy > 0 or pos > 0 and not oSell
-        f_cell(4, row, busy ? (oBuy > 0 ? "有買點了，先不看" : "手上有，先不看") : w > n ? "低於 " + str.tostring(w, "0.00") : "下次不會有", busy or w <= n ? DIM : INK, busy ? "一次只抱一檔。那一檔賣掉之後，才會再出現價位" : w > n ? "而且要高於 " + str.tostring(n, "0.00") + "（200 日均線）" : "就算急跌也會掉到 200 日均線之下，不符合條件")
+        f_cell(4, row, not i_A ? "已關閉" : busy ? (oBuy > 0 ? "有買點了，先不看" : "手上有，先不看") : w > n ? "低於 " + str.tostring(w, "0.00") : "下次不會有", busy or w <= n or not i_A ? DIM : INK, not i_A ? "設定裡把拉回買點關掉了" : busy ? "一次只抱一檔。那一檔賣掉之後，才會再出現價位" : w > n ? "而且要高於 " + str.tostring(n, "0.00") + "（200 日均線）" : "就算急跌也會掉到 200 日均線之下，不符合條件")
         f_cell(5, row, st == 1 ? "都墊高" : st == -1 ? "都降低" : st == 0 ? "方向不一" : "資料不足", st == 1 ? INK : DIM)
         f_cell(6, row, na(v) ? "" : str.tostring(v, "0.0") + " 倍", DIM)
 f_shares(int i, float c, float tw) =>
@@ -389,7 +389,7 @@ f_shares(int i, float c, float tw) =>
 f_exit(float up, float dn) =>
     string a = "收盤到 " + str.tostring(up, "0.00") + " 以上（創新高），\n或低於 " + str.tostring(dn, "0.00") + "（趨勢壞了），下一個開盤就賣"
     string b = f_md(dayofmonth > 14 ? f_sellDay(today) : f_step(f_noon(year, month, 1) - DAY, FIRST + 1, 1)) + "開盤賣"
-    onA and onB ? "什麼時候賣：兩種買點都結束才賣。\n拉回單：" + a + "。\n月底單：" + b : onA ? "什麼時候賣：" + a + "。\n最多再抱 " + str.tostring(MAXA - nA) + " 個交易日" : "什麼時候賣：" + b + "，不看漲跌、不設停損。\n中途又出現拉回買點的話，會延後"
+    onA and onB ? "什麼時候賣：兩種買點都結束才賣。\n拉回單：" + a + "。\n月底單：" + b : onA ? "什麼時候賣：" + a + "。\n最多再抱 " + str.tostring(MAXA - nA) + " 個交易日" : "什麼時候賣：" + b + "，不看漲跌、不設停損" + (i_A ? "。\n中途又出現拉回買點的話，會延後" : "")
 
 string act = ""
 string note = ""
@@ -451,7 +451,7 @@ if barstate.islast
         note := f_exit(f_pick(pos, H1, H2, H3), f_pick(pos, K1, K2, K3))
     else
         act := "不用動作，等買點"
-        note := "等哪個先來：下一個月底買點，\n或三檔之一跌到右下表格的價位（拉回買點）"
+        note := i_A and i_B ? "等哪個先來：下一個月底買點，\n或三檔之一跌到右下表格的價位（拉回買點）" : i_A ? "等三檔之一跌到右下表格的價位（拉回買點）" : i_B ? "等下一個月底買點" : "兩種買點都關掉了，到設定裡至少打開一種"
     f_line(tb, 0, act, INK, TB, hue)
     f_line(tb, 1, note, INK, TS, hue)
     f_line(tb, 2, pos == 0 ? "照規則應持有：沒有" + (live ? "" : "。上一筆還沒賣的話，下次開盤賣掉") : "照規則應持有：" + f_name(pos) + "，" + f_md(dIn) + "開盤買（" + kind + "），到現在 " + f_pc(f_pick(pos, c1, c2, c3) / px - 1), INK, TS, chart.bg_color)
